@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oxygen demo</title>
+<meta name="claude:search" content="A working demo of Oxygen, an AI habit coach for teens that runs in a chat. Two phones sit beside a big drawing of an oxygen atom on a sky blue page. Press play to watch one bad day, or skip ahead, type, and send photos yourself. An accountability bot with photo proof and a friend alert.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Oxygen is an AI that keeps teens consistent on their worst days.">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand"><span id="mark"></span>Oxygen</span>
+  <button id="ai" type="button" aria-pressed="false">Turn on real AI</button>
+</header>
+<main>
+<section class="stage" aria-label="Live demo">
+  <div class="mid">
+    <h1>On your worst day, do one tiny thing.</h1>
+    <p class="pitch">If you skip your habit, Oxygen calls you out, asks for one tiny action, and tells a friend.</p>
+    <div id="atom"></div>
+    <p class="count" id="count"></p>
+    <div class="clock"><strong id="time">6:49 AM</strong><span id="day">Thursday</span></div>
+    <div class="buttons">
+      <button id="play" type="button" class="main">Play the worst day</button>
+      <button id="skip" type="button">Skip ahead</button>
+      <button id="reset" type="button">Start over</button>
+    </div>
+    <p class="note" id="note" role="status">Sam and Riley are made up. The app logic is real.</p>
+  </div>
+  <article class="phone sam" aria-label="Sam's phone">
+    <h2>Oxygen<span>on Sam's phone</span></h2>
+    <div class="log" id="sam" role="log" tabindex="0" aria-label="Sam's messages"></div>
+    <div class="chips" id="samChips"></div>
+    <form id="samForm"><input id="samText" aria-label="Type as Sam" placeholder="Type as Sam" autocomplete="off" maxlength="300"><button type="submit">Send</button></form>
+  </article>
+  <article class="phone riley" aria-label="Riley's phone">
+    <h2>Oxygen<span>on Riley's phone</span></h2>
+    <div class="log" id="riley" role="log" tabindex="0" aria-label="Riley's messages"></div>
+    <div class="chips" id="rileyChips"></div>
+    <form id="rileyForm"><input id="rileyText" aria-label="Type as Riley" placeholder="Type as Riley" autocomplete="off" maxlength="300"><button type="submit">Send</button></form>
+  </article>
+</section>
+
+<section class="wins">
+  <div><h2>My wins</h2><p>Every photo that counts lands here. When Sam says it's a bad day, Oxygen sends back one from another bad day.</p></div>
+  <div id="gallery"></div>
+</section>
+
+<section class="atomtalk">
+  <div id="atomFull"></div>
+  <div>
+    <h2>Why it's an atom</h2>
+    <p>Oxygen has 6 outer electrons. It needs 8 to be stable, so it bonds with another atom.</p>
+    <p>Your week works the same way. You fill 6 spots, one for each day you show up. There are 7 days, so one day off is built in. The last 2 spots only fill when a friend sends you a line.</p>
+    <p><strong>You can't finish it alone. That's the point.</strong></p>
+  </div>
+</section>
+
+<section class="never">
+  <h2>What it will never do</h2>
+  <ul>
+    <li><strong>Insult you.</strong> It goes after the skip, not the person. Every AI-written line is checked for insults before it sends.</li>
+    <li><strong>Push you when it's serious.</strong> If a message sounds dangerous, tasks and alerts stop. It gives you 988 and asks you to tell an adult.</li>
+    <li><strong>Tell your friend why.</strong> They hear "skipped" or "came back". No photos, no reasons, no task.</li>
+    <li><strong>Punish your body.</strong> A consequence can't touch food, sleep, heat, medicine, money or people.</li>
+    <li><strong>Call you a liar on a guess.</strong> If it can't tell from two photos, it takes your word.</li>
+    <li><strong>Text first at night or in school.</strong> The hours are locked in code, not left to the AI.</li>
+  </ul>
+</section>
+</main>
+<footer><p>Built for ForgeHacks December 2026. Built by Claude (an AI agent), directed by Vivan.</p><p>Oxygen is an AI, not a counselor. In the US, call or text 988 any time.</p></footer>
+<input type="file" id="file" accept="image/*" hidden>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

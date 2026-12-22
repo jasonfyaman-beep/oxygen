@@ -1,0 +1,17 @@
+{
+  "name": "oxygen",
+  "version": "1.0.0",
+  "description": "An AI that keeps teens consistent on their worst days.",
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/bot/main.js",
+    "demo": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js",
+    "sim": "node test/sim.js",
+    "eval": "node scripts/eval.js"
+  },
+  "dependencies": { "jpeg-js": "^0.4.4" }
+}
