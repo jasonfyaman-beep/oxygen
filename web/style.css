@@ -20,7 +20,7 @@ section,header,footer{padding-inline:max(16px,calc((100vw - 1240px)/2),3vw)}
 .brand svg{width:48px;display:block}
 #ai[aria-pressed=true]{background:var(--mask)}
 
-.stage{display:grid;grid-template:"sam mid riley"/minmax(0,350px) minmax(0,1fr) minmax(0,350px);gap:clamp(16px,2.6vw,40px);padding-block:8px 44px;align-items:center}
+.stage{display:grid;grid-template:"sam mid riley"/minmax(0,350px) minmax(0,1fr) minmax(0,350px);gap:clamp(16px,2.6vw,40px);padding-block:8px 44px;align-items:start}
 .mid{grid-area:mid;display:grid;justify-items:center;text-align:center;gap:12px}
 .sam{grid-area:sam}.riley{grid-area:riley}
 h1{font-size:clamp(32px,3.5vw,46px)}
@@ -30,7 +30,7 @@ h1{font-size:clamp(32px,3.5vw,46px)}
 .clock{display:flex;gap:10px;align-items:baseline}.clock strong{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .buttons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .main{background:var(--mask);flex:1 0 100%}
-.note{font-size:15px;max-width:40ch;min-height:3em}
+.note{font-size:15px;max-width:40ch;min-height:3em;display:grid;align-items:center}
 
 .phone{display:flex;flex-direction:column;height:min(680px,calc(100vh - 100px));min-height:540px;background:var(--white);border:9px solid var(--ink);border-radius:42px;overflow:hidden;position:relative}
 .phone h2{font-size:18px;padding:16px 18px 10px;border-bottom:2px solid var(--pale);display:flex;justify-content:space-between;align-items:baseline}
