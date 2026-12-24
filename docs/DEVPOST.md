@@ -51,7 +51,7 @@ Measured on real photos and messages kept out of tuning. These are small tests.
 | Finds the right claim in a message | 17 of 20 |
 | Fake teens, 30 days each | 1,000 teens, 0 broken safety promises |
 
-[What happened when you and your friend used it. Real days and real numbers only.]
+[What happened when you used it yourself. Real days and real numbers only.]
 
 ## Challenges
 - **Being kind without lying.** A coach that always says "you're doing great" is useless as evidence. So it tells you when you're right.
@@ -59,7 +59,7 @@ Measured on real photos and messages kept out of tuning. These are small tests.
 - **Safety.** In testing, the small model missed 3 of 10 serious messages. So hard-coded rules check first, and either one can stop everything.
 
 ## What doesn't work yet
-- It hasn't been tested with a group of teens. We don't claim it changes habits.
+- Only its maker has used it so far. The friend alert has only been tested with made-up users. We don't claim it changes habits.
 - It's worst at telling a clean desk from a messy one.
 - It reads English only, and it will miss some serious messages. It says it's an AI and points to 988 and a trusted adult.
 - The bot runs from a laptop that has to stay on.

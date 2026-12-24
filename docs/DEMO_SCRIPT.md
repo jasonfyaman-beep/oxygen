@@ -6,8 +6,8 @@ Judges decide fast, so the first sentence says what it is and the big moment com
 |---|---|---|
 | 0:00 | The demo page, headline on screen | "This is Oxygen. It fact-checks your worst thoughts with your own photos." |
 | 0:07 | You, on your bed, phone in hand | "When I miss a day, I tell myself I can never stay consistent. [Say it the way you'd really say it.]" |
-| 0:16 | Your real phone: the morning ask arrives. Then the call-out | "It texts me one tiny task. I send a photo. If I skip, it says so, and it tells a friend." |
-| 0:32 | Web demo: type "i can never stay consistent" and send | "So here's Sam, a made-up teen, on a bad day. Watch." |
+| 0:16 | Your real phone: the morning ask arrives. Then the call-out | "It texts me one tiny task. I send a photo. If I skip, it says so." |
+| 0:32 | Web demo: type "i can never stay consistent" and send | "Here's Sam, a made-up teen, on a bad day. Sam skipped, so a friend got told. Not why, just that Sam skipped. Now watch this." |
 | 0:38 | The card: 13 of 15, Not true. Stay quiet for 3 seconds | *(silence)* |
 | 0:43 | Point at the photos, then the yellow note | "Thirteen out of fifteen days. Those are the photos. And that note is from Sam, on a good day." |
 | 0:55 | Press "Give Sam a bad month", send the same sentence | "But it won't just be nice to you. One out of fifteen? It says that's mostly true. That's why you can believe it." |
@@ -23,5 +23,5 @@ Judges decide fast, so the first sentence says what it is and the big moment com
 - Turn on real AI before you hit record, so nobody watches a loading bar.
 - Say that Sam is made up. It's on the page too.
 - Your own bot will say "too early" if you ask it the big question, because it needs 4 days. That's honest, so you can show it.
-- Don't show a friend's name, face or chat without their OK.
+- You're solo, so show the friend alert in the web demo with Riley. Don't say a real friend used it.
 - `demo-clip.mp4` is a silent backup of the full story if a take goes wrong.

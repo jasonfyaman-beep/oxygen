@@ -6,7 +6,7 @@
 
 **3. Start it.** Run `npm install` once, then `npm start`. The first start downloads the free AI (about 50 MB). Find your bot in Telegram and send `/start`.
 
-**4. Invite your friend.** The last setup question makes a link. Send it to them. They have to say yes.
+**4. Invite your friend.** The last setup question makes a link. Send it to them. They have to say yes. Going solo? Send SKIP and everything else still works.
 
 **Keep in mind**
 - The bot only runs while that window is open and the laptop is awake. If it slept, it asks late instead of blaming you.
