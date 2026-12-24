@@ -3,6 +3,10 @@
 **Name:** Oxygen
 **Tagline:** Your worst thought, fact-checked with your own photos.
 **Track:** AI for Social Good
+**Video link:** [YouTube, public, under 3 minutes]
+**Repo link:** [public GitHub repo]
+**Demo link:** [Vercel link]
+**Pictures to upload:** docs/architecture.png, docs/logo.png, and a screenshot of the 13 of 15 card
 **Built with:** javascript, node.js, transformers.js, onnx, tinyclip, minilm, telegram-bot-api, claude
 
 Anything in [brackets] is yours. Don't submit with brackets left.
@@ -26,6 +30,9 @@ Your week is an oxygen atom. Oxygen has 6 outer electrons and needs 8 to be stab
 
 ## Who it's for
 Teens who do fine until one missed day turns into "I always quit."
+
+## Why it matters
+In a well-known habit study from University College London, missing one day didn't significantly hurt the habit. What hurts is quitting after the miss. Oxygen goes after that moment: the thought that turns one bad day into giving up. It's free, needs no account beyond a chat app, and in the web demo the photos stay on your device.
 
 ## How it was built
 Built by Claude (an AI agent), directed by Vivan. The idea, the daily loop, the friend alert, the wins gallery and the atom logo are Vivan's. [Add the calls you made this week.] Claude suggested the fact check after doing the research, and wrote the code and tests.
