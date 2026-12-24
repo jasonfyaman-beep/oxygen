@@ -6,11 +6,11 @@ import { canPing, local } from '../src/core/time.js';
 import { rng, MONDAY, MIN } from './helpers.js';
 
 const STYLES = { steady: [0.85, 0.05], shaky: [0.45, 0.3], struggling: [0.15, 0.5], ghost: [0.02, 0.02], chaotic: [0.4, 0.4] };
-const MOODS = ["i'm so tired", 'today sucks', 'later', 'in a bit', 'done', 'rest', 'wins', 'help', 'ok', 'SECRET my parents are fighting, bad day', 'pause', 'start'];
+const MOODS = ["i'm so tired", 'today sucks', 'later', 'in a bit', 'done', 'rest', 'wins', 'help', 'ok', 'SECRET my parents are fighting, bad day', 'pause', 'start', 'i can never stay consistent', 'this week was a waste', 'i missed a day so whats the point', "i can't do it when i'm sad", 'nobody cares', "i'm so lazy", 'why', 'just stand up, you got this'];
 const LINES = ['get up', 'you got this', 'pathetic', 'proud of you', 'who dis', 'STOP', 'yes'];
 
 export async function simulate(teens = 1000, days = 30, seed = 1) {
-  const s = { teens, days, messages: 0, wins: 0, comebacks: 0, alerts: 0, callouts: 0, safety: 0, onTrust: 0, broken: [], maxPerDay: 0 };
+  const s = { teens, days, messages: 0, wins: 0, comebacks: 0, alerts: 0, callouts: 0, safety: 0, factChecks: 0, saidNotTrue: 0, saidMostlyTrue: 0, onTrust: 0, broken: [], maxPerDay: 0 };
   const names = Object.keys(STYLES);
   for (let i = 0; i < teens; i++) {
     const r = rng(seed * 100003 + i), style = names[i % names.length], [doIt, talk] = STYLES[style];
@@ -27,6 +27,15 @@ export async function simulate(teens = 1000, days = 30, seed = 1) {
       s.messages++;
       if (typeof m.text !== 'string' || !m.text || /undefined|NaN|null|\[object/.test(m.text)) bad(`broken text: ${m.text}`);
       if (m.text.length > 1000) bad('too long');
+      if (m.check) { // recount by hand, a different way from the app, and compare
+        const c = m.check; s.factChecks++; if (c.verdict === 'false') s.saidNotTrue++; if (c.verdict === 'true') s.saidMostlyTrue++;
+        const today = local(now, tz).date, ago = (n) => new Date(Date.parse(today + 'T12:00Z') - n * 864e5).toISOString().slice(0, 10);
+        let did = 0, asked = 0; for (let n = 0; n <= 30; n++) { const st = u.days[ago(n)]?.status; if (st === 'won') did++; if (st === 'won' || st === 'missed') asked++; }
+        if (['never', 'label'].includes(c.claim) && (c.n !== did || c.of !== asked)) bad(`fact check said ${c.n} of ${c.of}, really ${did} of ${asked}`);
+        if (c.of !== null && c.n > c.of) bad('counted more wins than days');
+        if (c.verdict === 'false' && c.of && c.n / c.of < 0.5) bad('flattered them');
+        if (c.exhibits.some((w) => w.trust)) bad('used an unchecked photo as proof');
+      }
       if (m.first && !canPing(u, now)) bad(`texted first during quiet or school hours: ${m.kind}`);
       if (m.first && u.paused) bad(`texted first while paused: ${m.kind}`);
       if (crisis && !['safety', 'reply', 'invite'].includes(m.kind)) bad(`sent "${m.kind}" after a serious message`);

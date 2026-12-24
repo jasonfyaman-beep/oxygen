@@ -1,42 +1,67 @@
 # Devpost draft
 
 **Name:** Oxygen
-**Tagline:** An AI that keeps teens consistent on their worst days.
+**Tagline:** Your worst thought, fact-checked with your own photos.
 **Track:** AI for Social Good
-**Built with:** claude, node.js, javascript, telegram-bot-api, vercel
+**Built with:** javascript, node.js, transformers.js, onnx, tinyclip, minilm, telegram-bot-api, claude
 
-Anything in [brackets] is yours to fill in. Don't submit with brackets left.
+Anything in [brackets] is yours. Don't submit with brackets left.
+
+---
+
+Oxygen is a habit coach for teens. It asks for one tiny task a day, with photo proof. When you say "I can never stay consistent", it checks that against your real record and shows you the photos.
 
 ## Inspiration
-[2 or 3 sentences, your own words: a real morning you skipped, and what would have helped.] Most habit apps are built for good days. Miss once and your streak is gone, so you quit. We built one for the worst day.
+[2 or 3 sentences in your own words. A real day you skipped, and what you told yourself after.]
+
+I looked at what people say online about staying consistent. The same sentence kept coming up: "I can never stay consistent." I also found that photo proof isn't new. Several apps already use it to catch you skipping. None I found use it to back you up.
 
 ## What it does
-Oxygen texts you first with one tiny task. You send a photo and the AI checks it. If you skip, it calls you out and makes the task smaller, down to "put both feet on the floor." If you still skip, a friend who agreed to help hears that you skipped, but never why. When you say it's a bad day, it sends back a photo from another bad day you got through.
+- **Every morning:** one task, one photo. AI checks it.
+- **If you skip:** a blunt call-out and a smaller task, down to "put both feet on the floor." Then a friend who said yes hears that you skipped, never why.
+- **If you turn on yourself:** it runs a fact check. It counts your days, shows photos that passed the check, and gives a verdict. Then it reads you a line you wrote to yourself on a good day.
+- **If the thought is true, it says so.** One day out of 15 gets "right now, that's mostly true. It's a number, not a personality."
 
-Your week is drawn as an oxygen atom. Oxygen has 6 outer electrons and needs 8 to be stable. You fill 6. A friend fills 2. You can't finish it alone.
+Your week is an oxygen atom. Oxygen has 6 outer electrons and needs 8 to be stable. You fill 6. A friend fills 2.
 
 ## Who it's for
-Teens who do fine until one bad day breaks the habit.
+Teens who do fine until one missed day turns into "I always quit."
 
-## How we built it
-Built by Claude (an AI agent), directed by Vivan. Vivan came up with the idea, the core loop, the friend alert, the wins gallery and the atom logo, and made the product calls. Claude wrote the code and tests.
+## How it was built
+Built by Claude (an AI agent), directed by Vivan. The idea, the daily loop, the friend alert, the wins gallery and the atom logo are Vivan's. [Add the calls you made this week.] Claude suggested the fact check after doing the research, and wrote the code and tests.
 
-The bot runs on Telegram with Node. One engine file runs the bot, the web demo and the tests. Claude Haiku 5.5 has four jobs: check a photo, read a message, write a call-out, and split a habit into three sizes. Every answer is checked before it's used. If the AI is unsure, rude, slow or offline, plain rules take over.
+**What the AI does:** two small open models run on the user's own device. TinyCLIP checks photos. MiniLM reads messages by meaning, so "every habit I start dies after 3 days" is understood as the same claim. There's no key and no cost.
+
+**What the AI is not allowed to do:** write a number, pick a verdict, or decide who gets texted. Plain code does that. Send "why" and it lists every day it counted.
+
+## Results
+Measured on real photos and messages kept out of tuning. These are small tests.
+
+| | Result |
+|---|---|
+| Right photo passes first try | 50 of 56 (5 got a retake, 1 refused) |
+| Wrong photo gets through | 20 of 476 |
+| Finds the right claim in a message | 17 of 20 |
+| Fake teens, 30 days each | 1,000 teens, 0 broken safety promises |
+
+[What happened when you and your friend used it. Real days and real numbers only.]
 
 ## Challenges
-**Being blunt without being cruel.** Call-outs go after the skip, never the person, and every AI line is checked before it sends.
-**Not calling honest people liars.** Our first same-photo check flagged the same bed on a different day in 34 of 150 computer-made tests. We fixed it to 0 of 150. If two photos are unclear, Oxygen takes your word.
-**Knowing when to stop.** If a message sounds serious, every task and alert stops, and it points to 988 and a trusted adult.
+- **Being kind without lying.** A coach that always says "you're doing great" is useless as evidence. So it tells you when you're right.
+- **Not calling honest people liars.** If the AI can't tell from two photos, the day counts. But that photo is never used as proof.
+- **Safety.** In testing, the small model missed 3 of 10 serious messages. So hard-coded rules check first, and either one can stop everything.
 
-## Accomplishments
-39 automatic tests pass. 1,000 fake teens lived 30 days each, and none of the 126,935 messages broke a safety promise.
-[Real AI score from `npm run eval`.] [What happened when your friend tried it. Real numbers only.]
+## What doesn't work yet
+- It hasn't been tested with a group of teens. We don't claim it changes habits.
+- It's worst at telling a clean desk from a messy one.
+- It reads English only, and it will miss some serious messages. It says it's an AI and points to 988 and a trusted adult.
+- The bot runs from a laptop that has to stay on.
 
-## What we learned
+## What I learned
 [Yours. One honest thing.]
 
 ## What's next
-A real test with more teens, and photo checks that run on the phone so pictures never leave it.
+A two-week test with real teens, and a phone app so photos never touch a chat service.
 
-## New work note
-All of this code was written during ForgeHacks. [You also work on a separate habit app. Judges could find it, so say it here in one line: "I also work on a separate accountability app. Oxygen is a new project and shares no code with it."]
+## New work
+All of this code was written during ForgeHacks. [If it's still true: "I also work on a separate habit app. Oxygen is a new project and shares no code with it."]

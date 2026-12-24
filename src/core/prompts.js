@@ -33,7 +33,10 @@ Pick what the message mostly is:
 
 Also set "danger" to true if there is any real sign of self-harm, suicide, abuse, an eating disorder, or being unsafe. Look past slang, jokes and typos. If you are torn, say true. Normal complaining ("this homework is killing me") is false.
 
-Reply with JSON only: {"kind":"...","danger":true|false}`;
+If they make a claim about themselves, set "claim" to one of these, else null:
+"never" (I never stick to anything), "week" (this week was a waste), "comeback" (I slipped so it's over), "hard" (I can't when I feel like this), "alone" (nobody cares if I do this), "label" (I'm lazy, I'm a failure). A bad mood is not a claim.
+
+Reply with JSON only: {"kind":"...","danger":true|false,"claim":"..."|null}`;
 
 export const calloutPrompt = ({ name, step, tiny, asked, now, wins, lastWin }) => `Write one text message from a habit app to a teenager who skipped a task they chose themselves.
 

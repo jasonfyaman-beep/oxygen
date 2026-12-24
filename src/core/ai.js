@@ -1,6 +1,8 @@
-// Wraps any model behind four small jobs. Every answer is checked before the app trusts it.
+// Optional: plug in a big chat model instead of the free on-device one (local-ai.js).
+// It gets four small jobs. Every answer is checked before the app trusts it.
 // If the model is slow, down, or talks nonsense, each job returns null and the app's own rules take over.
 import { photoPrompt, readPrompt, calloutPrompt, ladderPrompt } from './prompts.js';
+import { CLAIMS } from './claims.js';
 import { calloutIsFair } from './safety.js';
 import { validLadder } from './ladder.js';
 
@@ -34,7 +36,7 @@ export function makeAI(ask, { timeoutMs = 20000, onError = () => {} } = {}) {
     async read({ text, step }) {
       const r = await run({ job: 'read', prompt: readPrompt({ text, step }) });
       if (!r) return null;
-      return { kind: KINDS.includes(r.kind) ? r.kind : 'chat', danger: r.danger === true };
+      return { kind: KINDS.includes(r.kind) ? r.kind : 'chat', danger: r.danger === true, claim: Object.hasOwn(CLAIMS, r.claim) ? r.claim : null };
     },
     async callout(facts) {
       const r = await run({ job: 'callout', prompt: calloutPrompt(facts) });
@@ -46,35 +48,5 @@ export function makeAI(ask, { timeoutMs = 20000, onError = () => {} } = {}) {
       if (r?.ok === false) return { ok: false };
       return validLadder(r) ? { ok: true, steps: r.steps.map((s) => s.trim().replace(/[.]$/, '')), proof: r.proof } : null;
     },
-  };
-}
-
-// ---- providers ----
-// Note: Google's Gemini API terms ban users under 18 and apps likely to be used by them, so it isn't here.
-export function anthropic({ key, model = 'claude-haiku-5-5', base = 'https://api.anthropic.com', fetch: f = globalThis.fetch }) {
-  return async ({ prompt, image }) => {
-    const content = [{ type: 'text', text: prompt }];
-    if (image) content.unshift({ type: 'image', source: { type: 'base64', media_type: image.type || 'image/jpeg', data: image.base64 } });
-    const res = await f(`${base}/v1/messages`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 400, messages: [{ role: 'user', content }] }),
-    });
-    if (!res.ok) throw new Error(`AI said ${res.status}`);
-    const j = await res.json();
-    return (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
-  };
-}
-
-export function openaiStyle({ key, model, base = 'https://api.openai.com', fetch: f = globalThis.fetch }) {
-  return async ({ prompt, image }) => {
-    const content = [{ type: 'text', text: prompt }];
-    if (image) content.push({ type: 'image_url', image_url: { url: `data:${image.type || 'image/jpeg'};base64,${image.base64}` } });
-    const res = await f(`${base}/v1/chat/completions`, {
-      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content }] }),
-    });
-    if (!res.ok) throw new Error(`AI said ${res.status}`);
-    return (await res.json()).choices?.[0]?.message?.content ?? '';
   };
 }

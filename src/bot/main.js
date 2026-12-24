@@ -2,7 +2,7 @@ import { existsSync, readFileSync, appendFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { openStore } from './store.js';
 import { makeBot } from './telegram.js';
-import { aiFromEnv } from './env-ai.js';
+import { loadAI } from './models.js';
 
 if (existsSync('.env')) {
   for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
@@ -16,7 +16,11 @@ if (!process.env.OXYGEN_KEY) {
   process.env.OXYGEN_KEY = randomBytes(32).toString('hex');
   appendFileSync('.env', `\nOXYGEN_KEY=${process.env.OXYGEN_KEY}\n`);
 }
-const ai = aiFromEnv((job, e) => console.log(`AI ${job} failed, using my own rules:`, e.message));
-console.log(ai ? 'AI is ON.' : 'AI is OFF (no key). Photos are taken on trust. Add AI_KEY to .env to turn it on.');
+let ai = null;
+if (process.env.AI !== 'off') {
+  console.log('Loading the free AI. The first time downloads about 50 MB.');
+  try { ai = await loadAI((job, e) => console.log(`AI ${job} failed, using my own rules:`, e.message)); } catch (e) { console.log('The AI could not load:', e.message); }
+}
+console.log(ai ? 'AI is ON. It runs on this computer.' : 'AI is OFF. Photos are taken on trust, and never used as proof.');
 const store = openStore('data/oxygen.bin', process.env.OXYGEN_KEY);
 makeBot({ token, store, ai, tz: process.env.TIMEZONE || 'America/New_York', api: process.env.TELEGRAM_API || undefined }).run().catch((e) => { console.error('Could not start.', e.message); process.exit(1); });

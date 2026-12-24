@@ -68,7 +68,7 @@ One more, with your hand in the shot.`,
   close: () => `Day's closed. Tomorrow starts at zero, not at minus one.`,
   paused: () => `Paused. I won't text first. Send START when you want me back.`,
   started: (u) => `I'm back. Next ask: ${clock(u.askMin)}.`,
-  help: () => `Send a photo when you're done.\nBAD DAY: makes it tiny\nREST: one day off a week\nWINS: your proof gallery\nPAUSE: I go quiet\nFORGET ME: deletes everything`,
+  help: () => `Send a photo when you're done.\nBAD DAY: makes it tiny\nREST: one day off a week\nWINS: your proof gallery\nWHY: the days I counted\nPAUSE: I go quiet\nFORGET ME: deletes everything`,
   forgot: () => `Done. I deleted your settings, wins and messages from my side. This chat is still on your phone, so delete that too if you want.`,
   badTask: () => `I won't coach that one. Pick something small that's good for you.`,
   badConsequence: (why) => `Not that one. It messes with ${why}. A consequence can cost you fun. It can't cost you health, money or people. Pick another.`,
@@ -79,6 +79,58 @@ One more, with your hand in the shot.`,
   safetyAgain: () => `I'm still not sending tasks. I'm glad you're talking, and you deserve a real person for this.\n\nCall or text 988 any time (US). Call 911 if you're in danger. Is there an adult near you right now?`,
   safetyPhoto: () => `You don't have to prove anything to me right now. No task today.\n\nIf things feel heavy, call or text 988 (US), or go sit near someone you trust.`,
   safetyNext: () => `Checking in. No task. I'm staying quiet until you want me back. When you do, send START.\n\n988 is still there any time, by call or text (US).`,
+
+  // ---- the fact check: they made a claim about themselves, we check it against the record ----
+  factCheck(c, quote) {
+    const head = quote ? `You said "${quote}". Let's check.\n\n` : '';
+    const count = `${c.n} of ${c.of} ${c.unit}`;
+    const by = c.checked && c.onTrust ? ` ${c.checked} with a photo I checked, ${c.onTrust} on your word.` : c.checked ? ` Every one has a photo I checked.` : '';
+    const B = {
+      never: {
+        false: `The record: you did it ${count}.${by}\n\nNot true.`,
+        half: `The record: you did it ${count}.${by}\n\n"Never" is wrong. But that's less than half, so it's not nothing either. Both are true.`,
+        true: `The record: ${count}. So right now, that's mostly true. It's a number, not a personality. Today can change it.`,
+        unknown: `I've only asked you on ${c.of} ${c.of === 1 ? 'day' : 'days'}. That's not enough to call you anything. Ask me again in a week.`,
+      },
+      week: {
+        false: `This week: ${count}.${by}\n\nNot a waste.`,
+        half: `This week: ${count}.${by}\n\nNot your best week. Not a waste either.`,
+        true: `This week: ${count}. Yeah, it was a rough one. It's one week.`,
+        unknown: `The week just started. There's nothing to call a waste yet.`,
+      },
+      comeback: {
+        false: `You've slipped ${c.of} ${c.of === 1 ? 'time' : 'times'}. You came back within two days ${c.n === c.of ? (c.n === 1 ? 'that time' : 'every time') : `${c.n} of them`}.\n\nSlipping isn't the end for you. The record says so.`,
+        half: `You've slipped ${c.of} times and came back fast ${c.n} of them. It happens. It can happen today.`,
+        true: `You've slipped ${c.of} ${c.of === 1 ? 'time' : 'times'}, and coming back has been slow. That's real. It's also the only part that matters, and it starts with one tiny thing.`,
+        unknown: `I don't have a slip and a comeback on record yet. This could be the first one.`,
+      },
+      hard: {
+        false: `Bad days on record: ${c.of}. You still did it on ${c.n}.${by}\n\nNot true.`,
+        half: `Bad days on record: ${c.of}. You still did it on ${c.n}. So sometimes you can. That's enough to try the tiny one.`,
+        true: `Bad days on record: ${c.of}. You did it on ${c.n}. So yes, bad days are hard for you. That's why the tiny one exists.`,
+        unknown: `You haven't told me about a bad day before this one. So there's no record saying you can't.`,
+      },
+      alone: {
+        false: `${c.n} ${c.n === 1 ? 'day' : 'days'} this month, a friend sent you a line through me.${c.line ? ` The last one: "${c.line}"` : ''}\n\nSomeone noticed. If it feels bigger than today, talk to a person you trust, not just me.`,
+        unknown: `I can't measure that one, and I won't pretend to. If it feels heavy, talk to a person you trust today, not just me.`,
+      },
+      label: {
+        uncheckable: c.of >= 4
+          ? `I can't check a word like that. I can only count days. You did it ${count} in ${c.scope}.${by}`
+          : `I can't check a word like that. I can only count days, and I don't have many yet.`,
+      },
+    };
+    const heavy = /worthless|hopeless|useless|hate myself|wrong with me/i.test(quote || '') ? `\n\nIf that feeling sticks around, tell an adult you trust. You don't have to earn help.` : '';
+    return head + B[c.claim][c.verdict] + heavy;
+  },
+  afterCheck: (tiny) => `So, today. Just the tiny one: ${tiny}. Send a photo and it goes on the record.`,
+  exhibit: (w) => w.hard ? `${niceDate(w.date)}. You told me "${w.hard}". You did it anyway.` : `${niceDate(w.date)}. Photo checked.`,
+  witness: (n) => `And this is from you, on ${niceDate(n.date)}, on a good day:\n\n"${n.text}"`,
+  noWork: () => `I haven't checked anything for you yet.`,
+  work: (rows) => `Here's what I counted:\n\n${rows}`,
+  askNote: () => `One more thing while it's a good day. Write one line to yourself for the next bad one. I'll keep it and give it back when you need it.`,
+  noteKept: () => `Got it. I'll save it for a day you need it.`,
+  noteMean: () => `I wouldn't let a friend send you that. Try again, like you're talking to someone you like.`,
 
   // ---- setup ----
   hello: () => `I'm Oxygen. I'm an AI, not a person.\n\nEvery morning I give you one tiny task. You send a photo. If you skip, I'll say so. If it's a bad day, the task shrinks until you can do it.\n\nAre you 13 or older, and is a parent OK with you using this?`,

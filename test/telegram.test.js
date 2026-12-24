@@ -8,7 +8,6 @@ import { fakeTelegram } from './fake-telegram.js';
 import { makeBot } from '../src/bot/telegram.js';
 import { openStore } from '../src/bot/store.js';
 import { fakeAI, MONDAY, MIN, HOUR } from './helpers.js';
-import handler from '../api/ai.js';
 
 const KEY = 'ab'.repeat(32), SAM = 11, RILEY = 22;
 async function world(ai = fakeAI()) {
@@ -96,7 +95,7 @@ test('forget me removes the person and frees the friend', async () => {
 test('the real program starts, answers, and makes its own key', async () => {
   const tg = await fakeTelegram(), dir = mkdtempSync(join(tmpdir(), 'ox-'));
   writeFileSync(join(dir, '.env'), `TELEGRAM_TOKEN=${tg.token}\n`);
-  const p = spawn(process.execPath, [resolve('src/bot/main.js')], { cwd: dir, env: { PATH: process.env.PATH, TELEGRAM_API: tg.url } });
+  const p = spawn(process.execPath, [resolve('src/bot/main.js')], { cwd: dir, env: { PATH: process.env.PATH, TELEGRAM_API: tg.url, AI: 'off' } });
   let log = ''; p.stdout.on('data', (d) => { log += d; }); p.stderr.on('data', (d) => { log += d; });
   tg.say(SAM, '/start');
   for (let i = 0; i < 50 && !tg.to(SAM).length; i++) await new Promise((r) => setTimeout(r, 100));
@@ -105,25 +104,4 @@ test('the real program starts, answers, and makes its own key', async () => {
   assert.match(readFileSync(join(dir, '.env'), 'utf8'), /OXYGEN_KEY=[0-9a-f]{64}/);
   assert.ok(existsSync(join(dir, 'data/oxygen.bin'))); assert.ok(!log.includes(tg.token));
   p.kill(); tg.close();
-});
-
-// ---- the web demo's AI doorway ----
-const res = () => { const r = { code: 200, setHeader() {}, status(c) { r.code = c; return r; }, json(b) { r.body = b; return r; }, end() { return r; } }; return r; };
-const post = (body, ip = '1.1.1.1') => ({ method: 'POST', headers: { 'x-forwarded-for': ip, 'content-type': 'application/json' }, body });
-
-test('web AI doorway: hides the key, takes only known jobs, limits size and speed', async () => {
-  const real = globalThis.fetch; let seen;
-  globalThis.fetch = async (url, o) => { seen = { url, ...o }; return new Response(JSON.stringify({ content: [{ type: 'text', text: '{"answer":"yes","sure":0.9,"sees":"a bed","private":false}' }] })); };
-  try {
-    delete process.env.AI_KEY;
-    assert.equal((await handler(post({ job: 'read', args: {} }), res())).code, 503);
-    process.env.AI_KEY = 'sekret';
-    const ok = await handler(post({ job: 'photo', args: { step: 'make your bed', proof: 'a bed' }, image: { type: 'image/jpeg', base64: 'AAAA' } }), res());
-    assert.equal(ok.body.result.answer, 'yes'); assert.ok(!JSON.stringify(ok.body).includes('sekret'));
-    assert.equal(seen.headers['x-api-key'], 'sekret'); assert.equal(JSON.parse(seen.body).messages[0].content[0].type, 'image');
-    assert.equal((await handler(post({ job: 'write my essay' }), res())).code, 400);
-    assert.equal((await handler(post({ job: 'photo', args: {}, image: { type: 'image/jpeg', base64: 'A'.repeat(2e6) } }), res())).code, 413);
-    let last; for (let i = 0; i < 40; i++) last = await handler(post({ job: 'read', args: { text: 'hi' } }, '9.9.9.9'), res());
-    assert.equal(last.code, 429);
-  } finally { globalThis.fetch = real; delete process.env.AI_KEY; }
 });

@@ -1,21 +1,27 @@
 # Demo video: 2 minutes (the limit is 3)
 
-Say it like you'd say it to a friend. Change any line that doesn't sound like you.
+Judges decide fast, so the first sentence says what it is and the big moment comes before 0:45. Change any line that doesn't sound like you.
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | Your unmade bed, phone in hand | "Every habit app works on a good day. I wanted one for the worst day." |
-| 0:10 | Logo | "This is Oxygen. It's the minimum you need." |
-| 0:15 | Your real phone: the morning ask arrives | "It texts me first. One task, one photo." |
-| 0:25 | You put the phone down. The call-out arrives | "I ignored it. Thirty minutes later, it says so. And it makes the task smaller." |
-| 0:40 | Web demo, both phones (use `demo-clip.mp4`) | "Still nothing? My friend finds out. Not why. Just that I skipped." |
-| 0:55 | Type "today sucks, i can't". The old photo comes back | "I tell it the truth, and it shows me the last bad day I got through." |
-| 1:10 | Send a wrong photo, then the right one | "It can tell. That one's real." |
-| 1:25 | The atom fills | "Oxygen has 6 outer electrons and needs 8. So I fill 6. A friend fills 2. You can't finish it alone." |
-| 1:40 | "What it will never do" on the page | "It never insults you. And if you say something serious, it stops everything and points you to real help." |
-| 1:52 | Architecture picture | "Claude, an AI, built it. I came up with it and directed it." |
-| 2:00 | Logo | "On your worst day, do one tiny thing." |
+| 0:00 | The demo page, headline on screen | "This is Oxygen. It fact-checks your worst thoughts with your own photos." |
+| 0:07 | You, on your bed, phone in hand | "When I miss a day, I tell myself I can never stay consistent. [Say it the way you'd really say it.]" |
+| 0:16 | Your real phone: the morning ask arrives. Then the call-out | "It texts me one tiny task. I send a photo. If I skip, it says so, and it tells a friend." |
+| 0:32 | Web demo: type "i can never stay consistent" and send | "So here's Sam, a made-up teen, on a bad day. Watch." |
+| 0:38 | The card: 13 of 15, Not true. Stay quiet for 3 seconds | *(silence)* |
+| 0:43 | Point at the photos, then the yellow note | "Thirteen out of fifteen days. Those are the photos. And that note is from Sam, on a good day." |
+| 0:55 | Press "Give Sam a bad month", send the same sentence | "But it won't just be nice to you. One out of fifteen? It says that's mostly true. That's why you can believe it." |
+| 1:08 | Send "why" | "Ask why, and it shows every day it counted. The AI never makes up a number. Plain code counts." |
+| 1:18 | Turn on real AI. Send a real photo of your bed, then your floor | "The AI runs on my own device. It's free, there's no key, and my photos don't go to an AI company." |
+| 1:35 | The atom | "Oxygen has 6 outer electrons and needs 8. I fill 6. A friend fills 2. You can't finish it alone." |
+| 1:44 | The yellow "never do" section | "If someone says something serious, it stops everything and points them to real help." |
+| 1:52 | README results table | "It's not perfect. It still lets about 4 in 100 wrong photos through. Claude, an AI, built it. I came up with it and directed it." |
+| 2:00 | Headline again | "Your worst thought, fact-checked." |
 
-- Film the phone parts with the **real bot**, not the demo. Judges score a working demo.
-- The clip has made-up names and drawn photos. Say so if you talk over it.
-- Don't say your friend's name or show their face or chat without their OK.
+**Filming tips**
+- Film the phone parts with the real bot. Judges trust a working demo most.
+- Turn on real AI before you hit record, so nobody watches a loading bar.
+- Say that Sam is made up. It's on the page too.
+- Your own bot will say "too early" if you ask it the big question, because it needs 4 days. That's honest, so you can show it.
+- Don't show a friend's name, face or chat without their OK.
+- `demo-clip.mp4` is a silent backup of the full story if a take goes wrong.

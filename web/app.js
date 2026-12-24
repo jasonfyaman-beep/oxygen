@@ -35,7 +35,7 @@ const demoAI = {
   callout: (q) => (realAI && !playing ? think(realAI.callout(q)) : null),
   ladder: async () => null,
 };
-async function think(p) { note('The AI is looking...'); const r = await p; note(r ? 'That answer came from real AI.' : 'The AI didn\'t answer, so the app used its own rules.'); return r; }
+async function think(p) { note('The AI is reading that...'); const r = await p; note(r ? 'Real AI read that, on this device.' : 'The AI didn\'t answer, so the app used its own rules.'); return r; }
 const note = (t) => { $('note').textContent = t; };
 
 function bubble(log, cls, text, photo) {
@@ -47,35 +47,60 @@ function bubble(log, cls, text, photo) {
   box.append(b); box.scrollTo({ top: b.offsetHeight > box.clientHeight - 40 ? b.offsetTop - box.offsetTop - 30 : box.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
 }
 
+const VERDICT = { false: 'Not true.', half: 'Half true.', true: 'Mostly true, for now.', unknown: 'Too early to say.', uncheckable: 'Can\'t be checked.' };
+let shown = null, badMonth = false;
+function drawRecord() {
+  const today = local(now, TZ).date, c = shown, box = $('record');
+  const cells = Array.from({ length: 28 }, (_, i) => { const date = addDays(today, i - 27), d = u.days[date], w = u.wins.find((x) => x.date === date); return `<i class="${d?.status === 'won' ? (w?.trust ? 'trust' : 'did') : d?.status === 'missed' ? '' : 'off'}" title="${niceDate(date)}"></i>`; }).join('');
+  box.replaceChildren();
+  if (c) {
+    const t = el('div', 'tally');
+    if (c.of !== null) t.append(el('b', '', `${c.n} of ${c.of}`), el('span', '', `${c.unit}${c.checked ? `, ${c.checked} with a checked photo` : ''}`));
+    t.append(el('div', `verdict${c.verdict === 'false' ? '' : ' plain'}`, VERDICT[c.verdict])); box.append(el('q', '', c.quote), t);
+  }
+  else { const h = el('h2', '', 'Sam\'s last 4 weeks'); box.append(h); }
+  const g = el('div', 'days'); g.innerHTML = cells; g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'The last 28 days'); box.append(g);
+  if (c?.exhibits.length) { const p = el('div', 'proof'); for (const w of c.exhibits) { const im = el('img'); im.src = w.photo; im.alt = `${niceDate(w.date)}: ${w.sees}`; p.append(im); } box.append(p); }
+  if (!c) box.append(el('p', 'key', 'Yellow: did it, photo checked. Half: did it, on Sam\'s word. White: missed. Dotted: not asked.'));
+}
 function draw() {
   const t = local(now, TZ), w = week(u, t.date);
   $('time').textContent = clock(t.min); $('day').textContent = new Date(t.date + 'T12:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  $('atom').innerHTML = atomSvg(w);
-  $('count').textContent = `Sam filled ${w.mine} of 6. Riley filled ${w.friend} of 2.`;
-  $('gallery').replaceChildren(...u.wins.slice().reverse().map((x) => {
+  $('atom').innerHTML = atomSvg(w); drawRecord();
+  $('count').textContent = `This week Sam filled ${w.mine} of 6. Riley filled ${w.friend} of 2.`;
+  $('gallery').replaceChildren(...u.wins.slice(-8).reverse().map((x) => {
     const f = el('figure'), i = el('img'), c = el('figcaption'); i.src = x.photo; i.alt = x.sees || x.step;
-    c.append(el('b', '', niceDate(x.date)), x.hard ? `Sam said "${x.hard}" and did it anyway.` : x.trust ? 'Counted on trust.' : 'Did it.'); f.append(i, c); return f;
+    c.append(el('b', '', niceDate(x.date)), x.hard ? `Sam said "${x.hard}" and did it anyway.` : x.trust ? 'Counted, on Sam\'s word.' : 'Photo checked.'); f.append(i, c); return f;
   }));
 }
 
+// Sam's made-up past, oldest first. w: did it. h: did it on a bad day. t: on trust. x: missed. r: rest day.
+const GOOD = 'wwrwxwhwwtxwwr' + 'whw', BAD = 'xxrxxwxxxxxxxr' + 'xxx';
+const HARD = ['fight with my brother, don\'t want to', 'failed my chem test, today sucks'];
 function reset() {
-  run++; playing = false; $('play').textContent = 'Play the worst day'; $('play').disabled = false;
+  run++; playing = false; shown = null; $('play').textContent = 'Play the worst day';
   now = Date.parse('2026-12-17T11:49:00Z'); // a Thursday, 6:49 AM
   u = newUser({ name: 'Sam', friend: 'Riley', tz: TZ });
-  const mon = addDays(local(now, TZ).date, -3), old = [[0, 'made', 0, null], [1, 'feet', 2, 'failed my chem test, today sucks'], [2, 'made', 0, null]];
-  for (const [n, pic, rung, hard] of old) {
+  const today = local(now, TZ).date, past = badMonth ? BAD : GOOD; let h = 0;
+  [...past].forEach((c, i) => {
+    const date = addDays(today, i - past.length), did = 'wht'.includes(c), hard = c === 'h' ? HARD[h++] : null, pic = c === 'h' ? 'feet' : 'made';
+    u.days[date] = { date, status: did ? 'won' : c === 'r' ? 'rest' : 'missed', stage: 'closed', hard };
     // No fingerprint on these, so the drawn pictures can be reused today without tripping the same-photo check.
-    u.wins.push({ date: addDays(mon, n), at: now, step: u.ladder.steps[rung], rung, hard, hash: '', trust: false, sees: PICTURES[pic].sees, photo: shots[pic].ref });
-    u.days[addDays(mon, n)] = { date: addDays(mon, n), status: 'won', stage: 'closed' };
-  }
-  u.cheers.push(addDays(mon, 1));
+    if (did) u.wins.push({ date, at: now, step: u.ladder.steps[hard ? 2 : 0], rung: hard ? 2 : 0, hard, hash: '', trust: c === 't', sees: PICTURES[pic].sees, photo: shots[pic].ref });
+  });
+  if (!badMonth) u.notes.push({ date: addDays(today, -5), text: 'bro just stand up. you always feel better after' });
+  u.noteAsked = addDays(today, -3);
+  u.cheers.push(addDays(today, -2)); u.lines.push({ date: addDays(today, -2), text: 'lets gooo' });
   ox = new Oxygen({ ai: demoAI, now: () => now, keepPhoto: async (p) => p.ref, send: async (m) => {
     const log = m.to === 'me' ? 'sam' : 'riley';
+    if (playing && ['witness', 'badday'].includes(m.kind)) await new Promise((r) => setTimeout(r, 1700));
+    if (m.check) { shown = m.check; draw(); if (innerWidth < 681) $('record').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }
     bubble(log, m.kind, m.text, m.photo);
-    for (const a of m.album ?? []) bubble(log, 'memory', a.text, a.photo);
+    if (m.kind !== 'check') for (const a of m.album ?? []) bubble(log, 'memory', a.text, a.photo);
+    else if (m.album?.[0]) bubble(log, 'memory', m.album[0].text, m.album[0].photo);
   } });
   for (const [id, text] of [['sam', 'It\'s 6:49 AM. Sam\'s phone is about to buzz.'], ['riley', 'Riley said yes to being backup. It\'s quiet until Sam skips.']]) { $(id).replaceChildren(el('p', 'empty', text)); $(id).dataset.t = ''; }
-  note('Sam and Riley are made up. The app logic is real.'); draw();
+  note('Sam and Riley are made up, and the pictures are drawn. The app logic is real.'); draw();
 }
 
 // Move the clock minute by minute until something happens.
@@ -94,14 +119,14 @@ const samSends = async (p) => { bubble('sam', 'mine', '', p.ref); await ox.photo
 const pic = (k) => ({ ...shots[k], image: { ...shots[k].image, sample: k } });
 
 const STORY = [
-  [600, 'It asks first. One task, one photo.', ahead],
-  [2600, 'Sam ignores it. 30 minutes later: the call-out, and a smaller task.', ahead],
-  [4200, 'Still nothing. Riley gets told, and the deal kicks in.', async () => { await ahead(); }],
-  [4600, 'Riley sends one line. That fills a spot Sam can\'t fill alone.', async () => { now += 2 * MIN; await rileySays('get up. we have chem and i need you there'); }],
-  [3600, 'Sam is honest about it. The task shrinks to the smallest thing.', async () => { now += MIN; await samSays('today sucks. i can\'t'); }],
-  [5200, 'Wrong photo. It can tell.', async () => { now += MIN; await samSends(pic('messy')); }],
-  [3400, 'Feet on the floor. That\'s the whole win.', async () => { now += MIN; await samSends(pic('feet')); }],
-  [3800, 'That was the worst day, and it still counted. Now try it yourself.', async () => {}],
+  [500, 'It asks first. One task, one photo.', ahead],
+  [2400, 'Sam skips. 30 minutes later: a blunt call-out and a smaller task.', ahead],
+  [3600, 'Still nothing. Riley finds out. Not why. Just that Sam skipped.', ahead],
+  [3400, 'Riley sends one line.', async () => { now += 2 * MIN; await rileySays('get up. we have chem and i need you there'); }],
+  [3000, 'Then Sam says the thing everyone says. Oxygen checks it.', async () => { now += MIN; await samSays('i can never stay consistent'); }],
+  [8200, 'Wrong photo. It can tell.', async () => { now += MIN; await samSends(pic('messy')); }],
+  [3000, 'Feet on the floor. That\'s the whole win.', async () => { now += MIN; await samSends(pic('feet')); }],
+  [3600, 'Now try it yourself. Or give Sam a bad month and ask again.', async () => {}],
 ];
 async function play() {
   if (busy) return;
@@ -109,7 +134,7 @@ async function play() {
   reset(); playing = true; const mine = run; $('play').textContent = 'Stop';
   for (const [wait, text, job] of STORY) {
     await new Promise((r) => setTimeout(r, wait)); if (run !== mine) return;
-    await act(async () => { await job(); note(text); });
+    await act(async () => { note(text); await job(); });
   }
   playing = false; $('play').textContent = 'Play it again';
 }
@@ -117,9 +142,10 @@ const stopStory = () => { if (playing) { run++; playing = false; $('play').textC
 
 function chips(id, list) { $(id).replaceChildren(...list.map(([t, f]) => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { stopStory(); act(f); }; return b; })); }
 chips('samChips', [
+  ...['i can never stay consistent', 'this week was a waste', 'i missed a day so what\'s the point', 'i\'m so lazy', 'why', 'i can\'t today'].map((t) => [t, () => samSays(t)]),
   ...Object.entries(PICTURES).slice(0, 3).map(([k, p]) => [`Photo: ${p.label.toLowerCase()}`, () => samSends(pic(k))]),
   ['Your own photo', async () => $('file').click()],
-  ["I can't today", () => samSays("i can't today")], ['Later', () => samSays('later')], ['Wins', () => samSays('wins')], ['Rest', () => samSays('rest')],
+  ['Rest', () => samSays('rest')], ['Wins', () => samSays('wins')],
 ]);
 chips('rileyChips', ["get up, let's go", 'proud of you', 'you\'re pathetic', 'STOP'].map((t) => [t, () => rileySays(t)]));
 for (const [f, i, go] of [['samForm', 'samText', samSays], ['rileyForm', 'rileyText', rileySays]]) {
@@ -137,31 +163,26 @@ $('file').onchange = async (e) => {
 $('play').onclick = play;
 $('skip').onclick = () => { stopStory(); act(ahead); };
 $('reset').onclick = () => { if (!busy) reset(); };
+$('month').onclick = () => { if (busy) return; badMonth = !badMonth; $('month').setAttribute('aria-pressed', String(badMonth)); $('month').textContent = badMonth ? 'Give Sam a good month' : 'Give Sam a bad month'; reset(); note('New record. Now tell Oxygen "i can never stay consistent".'); };
 
-// ---- real AI: our own server if this is the website, or the viewer's Claude if it's an artifact ----
+// ---- real AI: two small open models that run right here. As a Claude artifact, downloads are blocked, so it asks Claude instead. ----
 async function findAI() {
-  try {
-    const r = await fetch('/api/ai'); const j = r.ok ? await r.json() : null;
-    if (j?.on) {
-      const go = async (job, args, image) => { const x = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ job, args, image }) }); return x.ok ? (await x.json()).result : null; };
-      const safe = (p) => p.catch(() => null);
-      return { checkPhoto: ({ image, ...a }) => safe(go('photo', a, image)), read: (a) => safe(go('read', a)), callout: (a) => safe(go('callout', a)), ladder: (task) => safe(go('ladder', { task })) };
-    }
-  } catch { /* not the website */ }
+  try { const { loadAI } = await import('./models.js'); return await loadAI((p) => { $('ai').textContent = `Loading ${p}%`; }, console.warn); } catch (e) { console.warn('On-device AI not available here:', e.message); }
   const sample = await Promise.race([window.claude?.use?.('sample') ?? null, new Promise((r) => setTimeout(r, 15000, null))]);
   if (!sample) return null;
   return makeAI(({ prompt, image }) => sample.json(prompt, image ? { images: [new Blob([Uint8Array.from(atob(image.base64), (c) => c.charCodeAt(0))], { type: image.type })], cache: false } : { cache: false }), { timeoutMs: 60000 });
 }
+const OFF = 'Turn on real AI (free, 47 MB)';
+$('ai').textContent = OFF;
 $('ai').onclick = async () => {
-  if (realAI) { realAI = null; $('ai').setAttribute('aria-pressed', 'false'); $('ai').textContent = 'Turn on real AI'; note('Real AI is off. The app uses its own rules.'); return; }
-  $('ai').disabled = true; $('ai').textContent = 'Checking...';
+  if (realAI) { realAI = null; $('ai').setAttribute('aria-pressed', 'false'); $('ai').textContent = OFF; note('Real AI is off. The app uses its own rules.'); return; }
+  $('ai').disabled = true; $('ai').textContent = 'Loading...';
   realAI = await findAI(); $('ai').disabled = false;
-  $('ai').setAttribute('aria-pressed', String(!!realAI)); $('ai').textContent = realAI ? 'Real AI is on' : 'Turn on real AI';
-  note(realAI ? 'Real AI is on. Send your own photo, or type anything as Sam.' : 'Real AI isn\'t set up here. The demo still works with its own rules.');
+  $('ai').setAttribute('aria-pressed', String(!!realAI)); $('ai').textContent = realAI ? 'Real AI is on' : OFF;
+  note(realAI ? (realAI.local ? 'Real AI is on, and it runs on this device. Send your own photo, or type a bad thought in your own words.' : 'Real AI is on, through Claude. Send your own photo, or type a bad thought.') : 'The AI couldn\'t load here. The demo still works with its own rules.');
 };
 
 $('mark').innerHTML = logoSvg();
-$('atomFull').innerHTML = atomSvg({ mine: 6, friend: 2 }, { label: 'A full oxygen atom: 6 of your spots and 2 friend spots' });
 for (const [k, p] of Object.entries(PICTURES)) shots[k] = await toPhoto(`data:image/svg+xml,${encodeURIComponent(p.svg)}`);
 reset();
 window.oxygen = { get user() { return u; } };

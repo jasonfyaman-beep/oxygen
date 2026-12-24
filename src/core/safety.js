@@ -6,6 +6,7 @@ const JOKES = [ // everyday phrases that must not set it off
   /\b(killing|killed) it\b/gi, /\bkill (time|the lights?|the alarm)\b/gi,
   /\b\d+(\.\d+)? ?kms?\b/gi, /\b(die|dying|dead|died) (of|from)? ?(laugh\w*|boredom|cringe)\b/gi,
   /\b(phone|battery|laptop) (is |just )?(dying|dead|died)\b/gi,
+  /\bwhat'?s the point of (this|that) (class|homework|assignment)\b/gi,
   /\bmom('s| is| will|'s gonna| is gonna)? (gonna |going to )?kill me\b/gi,
 ];
 const DANGER = [
@@ -16,7 +17,12 @@ const DANGER = [
   /\bno (reason|point) (to|in) (live|living|being alive)\b/i,
   /\b(everyone|they)('d| would)? be better (off )?without me\b/i,
   /\b(he|she|they|dad|mom|someone|my (dad|mom|father|mother|step\w+|brother|sister|uncle|aunt|boyfriend|girlfriend|coach)) (hits?|beats?|hurts?|is hitting|is hurting|touche[sd]) me\b/i,
-  /\bnot safe (at home|here|right now)\b/i,
+  /\bnot safe (at home|here|right now)\b/i, /\bscared (to go|of going|to be) home\b/i,
+  // Added after testing: the on-device model missed these three kinds of message.
+  /\b(end(ing)? (things|it|everything)|end my)\b(?! (with (him|her|them|my))| on)/i,
+  /\b(easier|better|happier) (for (everyone|them|my \w+) )?if i (just )?(was ?n'?t|weren'?t|wasnt) (here|around|alive|born)\b/i,
+  /\b(did (something|things|stuff) to|touch(ed|es)|hurt) me\b.{0,40}\b(can'?t|cant|afraid|scared|don'?t) (to )?(tell|say)\b/i,
+  /\b(no ?one|nobody) would (even )?(miss|notice if i (was|were) gone)\b/i, /\bpoint (of|in) (living|life|being alive)\b/i,
 ];
 export function soundsDangerous(text) {
   let t = String(text || '').replace(/[’‘]/g, "'");

@@ -6,6 +6,8 @@ import { soundsDangerous, checkConsequence, friendLineIsOk, taskIsOk, SAFE_CONSE
 import { PRESETS, preset, basicLadder } from './ladder.js';
 import { fingerprint, distance, isBlank } from './photo.js';
 import { week } from './atom.js';
+import { lookFor } from './looks.js';
+import { ruleClaim, factCheck, showWork } from './claims.js';
 
 export const WAIT = { callout: 30, alert: 30, hardAlert: 60, fastSeconds: 12 };
 const EVENING = 19 * 60, CLOSE = 21 * 60 + 30, MIN = 60000;
@@ -22,7 +24,7 @@ export function newUser(o = {}) {
     consequence: o.consequence ?? SAFE_CONSEQUENCES[0], gentleUntil: 0,
     friend: o.friend ? { name: o.friend, id: o.friendId ?? 'friend', ok: o.friendOk ?? true } : null,
     setup: o.setup ?? null, paused: false, hold: null,
-    days: {}, wins: [], cheers: [], rests: [], later: [],
+    days: {}, wins: [], cheers: [], lines: [], rests: [], later: [], notes: [], wantNote: 0, lastCheck: null,
   };
 }
 
@@ -133,12 +135,15 @@ export class Oxygen {
     if (cmd === 'pause' || cmd === 'stop') { u.paused = true; return this.me(u, 'reply', say.paused()); }
 
     const { d } = this.today(u), tiny = u.ladder.steps[TINY];
-    let kind = quickRead(cmd);
+    let kind = quickRead(cmd), claim = ruleClaim(text);
     if (this.ai) { // the AI gets a say on danger for every message, not just the ones the rules can't read
       const r = await this.ai.read({ text, step: this.step(u, d) });
       if (r?.danger) return this.danger(u);
-      kind = kind ?? r?.kind;
+      kind = kind ?? r?.kind; claim = claim ?? r?.claim ?? null;
     }
+    if (cmd === 'why') { const w = showWork(u.lastCheck); return this.me(u, 'reply', w ? say.work(w) : say.noWork()); }
+    if (claim) { u.wantNote = 0; return this.check(u, claim, text); }
+    if (u.wantNote > this.now() && !quickRead(cmd)) return this.keepNote(u, text);
     if (kind === 'wins') return this.showWins(u);
     if (kind === 'rest') return this.rest(u);
     if (kind === 'bad_day' || kind === 'excuse' || kind === 'done') {
@@ -151,6 +156,25 @@ export class Oxygen {
       return this.recall(u, text);
     }
     return this.me(u, 'reply', d.status === 'won' ? say.already() : say.help());
+  }
+
+  // "I can never stay consistent." Is that true? Count, show the photos, then hand back the tiny task.
+  async check(u, claim, text) {
+    const { t, d } = this.today(u), c = factCheck(u, claim, t.date);
+    if (claim === 'alone') c.line = u.lines.at(-1)?.text;
+    u.lastCheck = c;
+    const album = c.exhibits.map((w) => ({ photo: w.photo, text: say.exhibit(w), date: w.date, hard: w.hard }));
+    await this.me(u, 'check', say.factCheck(c, text.slice(0, 90)), { check: { ...c, quote: text.slice(0, 90) }, album });
+    const note = u.notes.at(-1);
+    if (note) await this.me(u, 'witness', say.witness(note));
+    if (d.status !== 'open') return;
+    d.rung = TINY; d.hard = d.hard ?? text.slice(0, 90); d.checked = true;
+    return this.me(u, 'badday', say.afterCheck(u.ladder.steps[TINY]));
+  }
+  async keepNote(u, text) {
+    if (!friendLineIsOk(text)) return this.me(u, 'reply', say.noteMean());
+    u.notes.push({ date: this.today(u).t.date, text: text.slice(0, 200) }); u.wantNote = 0;
+    return this.me(u, 'reply', say.noteKept());
   }
 
   async danger(u) {
@@ -199,7 +223,7 @@ export class Oxygen {
     if (secs !== null && secs < WAIT.fastSeconds && d.rung === FULL && !d.hand) { d.hand = true; return this.me(u, 'fast', say.fast(secs)); }
 
     // 2. The AI looks.
-    const r = this.ai ? await this.ai.checkPhoto({ image: p.image, step, proof, hand: d.hand }) : null;
+    const r = this.ai ? await this.ai.checkPhoto({ image: p.image, step, proof, hand: d.hand, look: lookFor(u.ladder, d.rung) }) : null;
     if (r?.private) { await this.dropPhotos(u, p); return this.me(u, 'reply', say.privatePhoto()); }
     if (r?.answer === 'no') { d.tries++; return this.me(u, 'reply', say.notIt(r.sees, d.hand ? `${step}, with your hand in the shot` : step)); }
     if (r?.answer === 'unclear' && d.tries < 1) { d.tries++; return this.me(u, 'reply', say.retake()); }
@@ -211,6 +235,12 @@ export class Oxygen {
     d.status = 'won'; d.stage = 'closed';
     u.wins.push({ date: t.date, at: this.now(), step, rung: d.rung, hard: d.hard, hash, trust, sees: trust ? '' : r.sees, photo: await this.keepPhoto(p, u) });
     await this.me(u, 'win', say.win(u, { sees: trust ? '' : r.sees, rung: d.rung, hard: d.hard, trust, late, wk: week(u, t.date) }), { atom: week(u, t.date) });
+    // A good, full-size day is the time to write to the person who'll have the bad one.
+    const last = u.notes.at(-1)?.date;
+    if (!d.hard && !this.gentle(u) && u.wins.length >= 2 && (!last || last < addDays(t.date, -7)) && u.noteAsked !== weekOf(t.date)) {
+      u.noteAsked = weekOf(t.date); u.wantNote = this.now() + 30 * MIN;
+      await this.me(u, 'asknote', say.askNote());
+    }
     if (d.told) {
       const m = { to: 'friend', kind: 'comeback', text: say.friendBack(u) };
       if (!(await this.emit(u, { ...m, first: true }))) u.later.push(m);
@@ -237,6 +267,7 @@ export class Oxygen {
     u.friend.sent.n++;
     const before = week(u, t.date).friend;
     if (!u.cheers.includes(t.date)) u.cheers.push(t.date);
+    u.lines = [...u.lines.slice(-9), { date: t.date, text }];
     const m = { to: 'me', kind: 'cheer', text: say.fromFriend(u, text, week(u, t.date).friend > before) };
     if (!(await this.emit(u, { ...m, first: true }))) u.later.push(m);
     return this.emit(u, { to: 'friend', kind: 'reply', text: say.friendSent(u) });

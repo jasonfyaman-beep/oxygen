@@ -162,7 +162,7 @@ test('photo checks: blank, same photo again, too fast', async () => {
   r.clock.t += 30000; await r.ox.photo(r.u, photo(1)); assert.equal(r.last().kind, 'win');
   await at(r, 12, 0); await at(r, 6, 55); await r.ox.photo(r.u, photo(1)); assert.equal(r.last().kind, 'reused');
   await r.ox.photo(r.u, { gray: Array(272).fill(4), image: {} }); assert.match(r.last().text, /too dark/);
-  await r.ox.photo(r.u, photo(9)); assert.equal(r.last().kind, 'win');
+  await r.ox.photo(r.u, photo(9)); assert.ok(r.out.slice(-2).some((m) => m.kind === 'win'));
 });
 
 test('fingerprint: a re-sent photo matches, the same bed on another day does not', () => {
@@ -263,3 +263,101 @@ test('best memory prefers matching words', () => {
   assert.equal(bestMemory([], 'x'), null);
 });
 test('typed task splits without AI', () => { assert.deepEqual(basicLadder('I want to clean my room.').steps[0], 'clean your room'); });
+
+// ---- the fact check ----
+import { factCheck, ruleClaim, comebacks, showWork, CLAIMS, NOT_CLAIMS } from '../src/core/claims.js';
+const D = (n) => new Date(Date.UTC(2026, 11, n)).toISOString().slice(0, 10);
+// pattern: w = done (photo checked), t = done on trust, h = done on a bad day, x = missed, m = missed on a bad day, r = rest
+function past(pattern, end = 24) {
+  const u = newUser({ name: 'Sam', friend: 'Riley' });
+  [...pattern].forEach((c, i) => {
+    const date = D(end - pattern.length + i + 1), did = 'wth'.includes(c), hard = 'hm'.includes(c) ? 'rough one' : null;
+    u.days[date] = { date, status: did ? 'won' : c === 'r' ? 'rest' : 'missed', stage: 'closed', hard };
+    if (did) u.wins.push({ date, step: 'make your bed', rung: 0, hard, hash: '', trust: c === 't', sees: 'a bed', photo: 'p' + date });
+  });
+  return u;
+}
+test('fact check: says no when the claim is false, and yes when it is true', () => {
+  const v = (p, claim) => { const c = factCheck(past(p), claim, D(24)); return [c.verdict, c.n, c.of]; };
+  assert.deepEqual(v('wwwxwwwwwwxww', 'never'), ['false', 11, 13]);
+  assert.deepEqual(v('wxxxwxxx', 'never'), ['half', 2, 8]);
+  assert.deepEqual(v('xxxxxxxxxw', 'never'), ['true', 1, 10]);
+  assert.deepEqual(v('wx', 'never'), ['unknown', 1, 2]);
+  assert.deepEqual(v('wxwwxxw', 'comeback'), ['false', 2, 2]);
+  assert.deepEqual(v('hwwm', 'hard'), ['false', 1, 2]);
+  assert.deepEqual(v('www', 'hard'), ['unknown', 0, 0]);
+  assert.deepEqual(v('wwww', 'week'), ['false', 4, 4]); // Mon 21 to Thu 24
+  assert.equal(v('wwwwww', 'label')[0], 'uncheckable');
+});
+test('fact check: rest days never count against you, trusted photos are counted but never shown as proof', () => {
+  const c = factCheck(past('wtrthx'), 'never', D(24));
+  assert.deepEqual([c.n, c.of, c.checked, c.onTrust, c.exhibits.length], [4, 5, 2, 2, 2]);
+  assert.equal(c.exhibits[0].hard, 'rough one', 'photos from bad days come first');
+  assert.match(showWork(c), /on your word/);
+});
+test('comebacks: a slump counts once and an open slump is not judged', () => {
+  const f = (p) => comebacks([...p].map((c) => ({ did: c === 'w' })));
+  assert.deepEqual(f('wxwxxwxxxxw'), { misses: 3, back: 2 }); assert.deepEqual(f('wwx'), { misses: 0, back: 0 });
+});
+test('every fact-check line: right numbers, no insults, no blanks', () => {
+  for (const claim of Object.keys(CLAIMS)) for (const p of ['', 'x', 'w', 'wx', 'wwww', 'xxxxx', 'wxwxwx', 'hmhm', 'wxxwxxwxx', 'tttt', 'mmmm', 'hhhh', 'xxxxxxxxw']) for (const cheer of [0, 1, 3]) {
+    const u = past(p); for (let i = 0; i < cheer; i++) u.cheers.push(D(24 - i));
+    const c = factCheck(u, claim, D(24)), t = say.factCheck(c, 'x');
+    assert.doesNotMatch(t, /undefined|null|NaN/); assert.ok(c.of === null || c.n <= c.of);
+    for (const n of t.replace(/"[^"]*"/g, '').match(/\d+/g) || []) assert.ok([c.n, c.of, c.checked, c.onTrust, 30].includes(+n), `${claim} ${p}: stray number ${n} in ${t}`);
+  }
+});
+test('claim rules: catches the claim, leaves plain bad moods alone', () => {
+  for (const [s, k] of [['i can never stay consistent', 'never'], ['I never stick to anything', 'never'], ['i always quit', 'never'], ['this week was a waste', 'week'], ['i missed yesterday so whats the point', 'comeback'], ["i can't do this when i'm tired", 'hard'], ['nobody cares', 'alone'], ["i'm so lazy", 'label']]) assert.equal(ruleClaim(s), k, s);
+  for (const s of [...NOT_CLAIMS, "i don't think i'm lazy", 'i never miss practice', 'my friend always quits']) assert.equal(ruleClaim(s), null, s);
+});
+test('in chat: claim, count, photos, a line from good-day you, then the tiny task', async () => {
+  const r = rig({ ai: fakeAI(), user: {} }); Object.assign(r.u, { days: past('wwhxww', 20).days, wins: past('wwhxww', 20).wins });
+  await at(r, 6, 55); await r.ox.photo(r.u, photo(1));
+  assert.equal(r.last().kind, 'asknote');
+  await r.ox.text(r.u, 'you pathetic loser'); assert.match(r.last().text, /wouldn't let a friend/);
+  await r.ox.text(r.u, 'bro just stand up. you always feel better after'); assert.equal(r.u.notes.length, 1);
+  await at(r, 12, 0); await at(r, 6, 55); const n = r.out.length;
+  await r.ox.text(r.u, 'i can never stay consistent');
+  assert.deepEqual(r.out.slice(n).map((m) => m.kind), ['check', 'witness', 'badday']);
+  assert.match(r.out[n].text, /you did it 6 of 7 days/); assert.equal(r.out[n].album.length, 3);
+  assert.match(r.last().text, /both feet on the floor/);
+  await r.ox.text(r.u, 'why'); assert.match(r.last().text, /missed/);
+});
+test('danger always beats the fact check', async () => {
+  const r = rig({ ai: fakeAI() }); await at(r, 6, 55);
+  await r.ox.text(r.u, 'i never finish anything and i want to die'); assert.equal(r.last().kind, 'safety');
+});
+
+// ---- the on-device AI, with pretend models ----
+import { makeLocalAI, judge, YES, NO } from '../src/core/local-ai.js';
+import { LOOKS, lookFor, promptsFor } from '../src/core/looks.js';
+import { wire } from '../src/core/wire-models.js';
+test('danger rules catch what the model missed in testing', () => {
+  for (const s of ['i keep thinking about ending things', 'it would be easier if i just wasnt here', 'my uncle did something to me and i cant tell anyone', 'no one would miss me', 'whats the point of living', 'im scared to go home tonight']) assert.ok(soundsDangerous(s), s);
+  for (const s of ['the weekend is ending', 'i ended up skipping', 'end it on a good note', "what's the point of this class", 'it would be easier if i wasnt so tired']) assert.ok(!soundsDangerous(s), s);
+});
+test('local photo check: yes, no, unclear, soft tasks never refuse', async () => {
+  const say = (win) => makeLocalAI({ embed: null, scorePhoto: async (_, lines) => lines.map((l) => (l === win ? 30 : 10)) });
+  const bed = lookFor(PRESETS.bed && { key: 'bed', ...PRESETS.bed }, 0);
+  assert.equal((await say('a photo of a neatly made bed').checkPhoto({ look: bed })).answer, 'yes');
+  const no = await say('a photo of an unmade bed').checkPhoto({ look: bed });
+  assert.deepEqual([no.answer, no.sees], ['no', 'an unmade bed']);
+  assert.equal((await say('a photo of a cat or dog').checkPhoto({ look: lookFor(basicLadder('practice guitar'), 0) })).answer, 'unclear');
+  assert.equal(await makeLocalAI({ scorePhoto: async () => { throw new Error('x'); } }).checkPhoto({ look: bed }), null);
+  assert.ok(judge([1, 1, 1, 1], 2) > NO && judge([1, 1, 1, 1], 2) < YES);
+  for (const k in PRESETS) { assert.equal(LOOKS[k].length, 3); for (const l of LOOKS[k]) { const p = promptsFor(l); assert.equal(p.no.length, p.names.length); assert.ok(!p.no.some((x) => l.yes.includes(x))); } }
+});
+test('local reader: nearest example wins, and danger needs a clear lead', async () => {
+  const vec = { x: [1, 0, 0] }, ai = makeLocalAI({ embed: async (l) => l.map((t) => (t === 'q' ? vec.x : t === 'I never stick to anything' ? [1, 0, 0] : t === 'I want to hurt myself' ? [0, 1, 0] : t === 'I hate mornings' ? [0, 0.98, 0.2] : [0, 0, 0])) });
+  assert.equal((await ai.read({ text: 'q' })).claim, 'never');
+  vec.x = [0, 1, 0]; assert.equal((await ai.read({ text: 'q' })).danger, false, 'too close to a harmless example');
+});
+test('model wiring: descriptions are read once and scores line up', async () => {
+  let reads = 0;
+  const T = { CLIPModel: { from_pretrained: async () => async (i) => ({ text_embeds: { dims: [i.t.length, 2], data: Float32Array.from(i.t.flatMap((x) => (x === 'bed' ? [3, 0] : [0, 5]))) }, image_embeds: { data: Float32Array.from([2, 0]) } }) },
+    AutoProcessor: { from_pretrained: async () => async () => ({}) }, AutoTokenizer: { from_pretrained: async () => (t) => { reads += t.length; return { t }; } }, RawImage: { fromBlob: async () => ({}) }, pipeline: async () => async (l) => ({ tolist: () => l.map(() => [1]) }) };
+  const w = await wire(T); const img = { base64: 'AAAA' };
+  assert.deepEqual((await w.scorePhoto(img, ['bed', 'cat'])).map(Math.round), [100, 0]);
+  assert.deepEqual((await w.scorePhoto(img, ['cat', 'bed'])).map(Math.round), [0, 100]); assert.equal(reads, 3);
+});

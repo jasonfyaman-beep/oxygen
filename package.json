@@ -1,9 +1,11 @@
 {
   "name": "oxygen",
-  "version": "1.0.0",
-  "description": "An AI that keeps teens consistent on their worst days.",
+  "version": "2.0.0",
+  "description": "An AI that fact-checks your worst thoughts with your own photos.",
   "type": "module",
-  "engines": { "node": ">=20.12" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "license": "MIT",
   "scripts": {
     "start": "node src/bot/main.js",
@@ -13,5 +15,8 @@
     "sim": "node test/sim.js",
     "eval": "node scripts/eval.js"
   },
-  "dependencies": { "jpeg-js": "^0.4.4" }
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "jpeg-js": "^0.4.4"
+  }
 }
