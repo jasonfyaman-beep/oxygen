@@ -28,7 +28,7 @@ Dec 24, 2026. Tests marked "real models" ran the actual AI in a desktop browser 
 
 | Test | Result |
 |---|---|
-| Automatic tests | 49 of 49 pass |
+| Automatic tests | 50 of 50 pass |
 | Fake teens: 1,000 of them, 30 days each | 136,774 messages, 4,406 fact checks, 0 broken promises |
 | Every fact check in that run was recounted a second way | all matched |
 | Broke the code on purpose in 8 ways | tests caught all 8 |

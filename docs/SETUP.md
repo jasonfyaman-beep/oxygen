@@ -2,9 +2,9 @@
 
 **1. Make the bot.** In Telegram, search for **@BotFather** (blue check). Send `/newbot`. Pick a name, then a username that ends in `bot`. It gives you a long token. Treat it like a password.
 
-**2. Add the token.** In the project folder, copy `.env.example` and name the copy `.env`. Paste the token after `TELEGRAM_TOKEN=`.
+**2. Start it.** On Windows, double-click `Start Oxygen.bat`. It installs what it needs, asks for the token once, checks it, and starts the bot. The first start downloads the free AI (about 50 MB). On Mac or Linux: `npm install`, `node scripts/setup.js`, `npm start`.
 
-**3. Start it.** Run `npm install` once, then `npm start`. The first start downloads the free AI (about 50 MB). Find your bot in Telegram and send `/start`.
+**3. Say hi.** Open your bot in Telegram and press Start.
 
 **4. Invite your friend.** The last setup question makes a link. Send it to them. They have to say yes. Going solo? Send SKIP and everything else still works.
 

@@ -65,7 +65,7 @@ Measured on real models, on photos and messages kept out of tuning. Details and 
 | Wrong photo gets through | 20 of 476 |
 | Finds the right claim in a message | 17 of 20 |
 | Speed per photo, on a laptop | about 0.1 seconds |
-| Automatic tests | 49 pass |
+| Automatic tests | 50 pass |
 
 ## Safety
 
