@@ -44,8 +44,8 @@ The fake teens check these promises after every message: never first at night or
 
 ## Not tested yet
 
-- `npm run eval` on a PC. It runs the same AI outside the browser. Run it once and check the answers look sane.
+- Photos outside the browser. On a real Windows PC the install, all 50 tests and the message AI worked, but no photo has been checked there yet.
 - Real Telegram. The tests use a pretend server that follows Telegram's rules.
-- The AI inside the Telegram bot. The same code passed in a browser, but not yet in the bot.
+- The AI inside the Telegram bot during a real chat.
 - The whole demo page with real AI switched on. The AI code was tested in a real browser by itself.
 - Real teens. Nobody has used this for a week.
