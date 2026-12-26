@@ -59,7 +59,7 @@ Measured on real photos and messages kept out of tuning. These are small tests.
 - **Safety.** In testing, the small model missed 3 of 10 serious messages. So hard-coded rules check first, and either one can stop everything.
 
 ## What doesn't work yet
-- Only its maker has used it so far. The friend alert has only been tested with made-up users. We don't claim it changes habits.
+- No real teens have tested it yet. The friend alert has only been tested with made-up users. We don't claim it changes habits.
 - It's worst at telling a clean desk from a messy one.
 - It reads English only, and it will miss some serious messages. It says it's an AI and points to 988 and a trusted adult.
 - The bot runs from a laptop that has to stay on.
