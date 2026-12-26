@@ -6,6 +6,7 @@ import { atomSvg, logoSvg, week } from './core/atom.js';
 import { makeAI } from './core/ai.js';
 import { say } from './core/copy.js';
 import { PICTURES } from './pictures.js';
+import { silk } from './silk.js';
 
 const $ = (id) => document.getElementById(id), MIN = 60000, TZ = 'America/New_York';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,12 +62,12 @@ function drawRecord() {
   else { const h = el('h2', '', 'Sam\'s last 4 weeks'); box.append(h); }
   const g = el('div', 'days'); g.innerHTML = cells; g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'The last 28 days'); box.append(g);
   if (c?.exhibits.length) { const p = el('div', 'proof'); for (const w of c.exhibits) { const im = el('img'); im.src = w.photo; im.alt = `${niceDate(w.date)}: ${w.sees}`; p.append(im); } box.append(p); }
-  if (!c) box.append(el('p', 'key', 'Yellow: did it, photo checked. Half: did it, on Sam\'s word. White: missed. Dotted: not asked.'));
+  if (!c) box.append(el('p', 'key', 'Yellow: did it, photo checked. Half: did it, on Sam\'s word. Ring: missed. Faint: not asked.'));
 }
 function draw() {
   const t = local(now, TZ), w = week(u, t.date);
   $('time').textContent = clock(t.min); $('day').textContent = new Date(t.date + 'T12:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  $('atom').innerHTML = atomSvg(w); drawRecord();
+  $('atom').innerHTML = atomSvg(w); drawRecord(); drawRows();
   $('count').textContent = `This week Sam filled ${w.mine} of 6. Riley filled ${w.friend} of 2.`;
   $('gallery').replaceChildren(...u.wins.slice(-8).reverse().map((x) => {
     const f = el('figure'), i = el('img'), c = el('figcaption'); i.src = x.photo; i.alt = x.sees || x.step;
@@ -74,11 +75,28 @@ function draw() {
   }));
 }
 
+// Every asked day, newest first. Photos open one at a time.
+let filter = 'all'; const open = new Set();
+function drawRows() {
+  const list = Object.values(u.days).filter((d) => ['won', 'missed'].includes(d.status) && (filter === 'all' || d.status === filter)).sort((a, b) => (a.date < b.date ? 1 : -1));
+  $('rows').replaceChildren(...list.map((d) => {
+    const w = u.wins.find((x) => x.date === d.date), tr = el('tr'), td = (...k) => { const c = el('td'); c.append(...k); tr.append(c); return c; };
+    const when = el('div', 'when'), name = el('div'); when.append(el('i', w ? 'y' : '', String(+d.date.slice(8))), name); name.append(el('b', '', niceDate(d.date)), d.hard ? el('small', '', `"${d.hard}"`) : ''); td(when);
+    td(el('b', '', w ? w.step[0].toUpperCase() + w.step.slice(1) : 'Make your bed'), el('small', '', w?.rung === 2 ? 'Tiny version' : w?.rung === 1 ? 'Smaller version' : 'Full task'));
+    td(el('span', `pill${w ? '' : ' no'}`, w ? 'Done' : 'Missed'));
+    if (!w) td(el('small', '', 'No photo'));
+    else if (open.has(d.date)) { const i = el('img'); i.src = w.photo; i.alt = w.sees || w.step; td(i); }
+    else { const b = el('button', '', 'Show photo'); b.type = 'button'; b.onclick = () => { open.add(d.date); drawRows(); }; td(b); }
+    td(w ? el('span', `pill${w.trust ? ' half' : ''}`, w.trust ? "Not sure, took Sam's word" : `Passed: ${w.sees || 'task done'}`) : el('small', '', 'Nothing to check'));
+    return tr;
+  }));
+}
+
 // Sam's made-up past, oldest first. w: did it. h: did it on a bad day. t: on trust. x: missed. r: rest day.
 const GOOD = 'wwrwxwhwwtxwwr' + 'whw', BAD = 'xxrxxwxxxxxxxr' + 'xxx';
 const HARD = ['fight with my brother, don\'t want to', 'failed my chem test, today sucks'];
 function reset() {
-  run++; playing = false; shown = null; $('play').textContent = 'Play the worst day';
+  run++; playing = false; shown = null; open.clear(); $('play').textContent = 'Play the worst day';
   now = Date.parse('2026-12-17T11:49:00Z'); // a Thursday, 6:49 AM
   u = newUser({ name: 'Sam', friend: 'Riley', tz: TZ });
   const today = local(now, TZ).date, past = badMonth ? BAD : GOOD; let h = 0;
@@ -160,7 +178,12 @@ $('file').onchange = async (e) => {
     await samSends(p);
   });
 };
-$('play').onclick = play;
+// The big box at the top is Sam's keyboard too. Then the page moves down to where the answer lands.
+const toAnswer = () => $('sheet').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+$('askForm').onsubmit = (e) => { e.preventDefault(); const t = $('askText').value.trim(); if (!t || busy) return; $('askText').value = ''; stopStory(); toAnswer(); act(() => samSays(t)); };
+$('try').replaceChildren(...['i can never stay consistent', 'this week was a waste', 'i\'m so lazy', 'i can\'t today'].map((t) => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { if (busy) return; stopStory(); toAnswer(); act(() => samSays(t)); }; return b; }));
+for (const b of $('filters').children) b.onclick = () => { filter = b.dataset.f; for (const o of $('filters').children) o.setAttribute('aria-pressed', String(o === b)); drawRows(); };
+$('play').onclick = () => { toAnswer(); play(); };
 $('skip').onclick = () => { stopStory(); act(ahead); };
 $('reset').onclick = () => { if (!busy) reset(); };
 $('month').onclick = () => { if (busy) return; badMonth = !badMonth; $('month').setAttribute('aria-pressed', String(badMonth)); $('month').textContent = badMonth ? 'Give Sam a good month' : 'Give Sam a bad month'; reset(); note('New record. Now tell Oxygen "i can never stay consistent".'); };
@@ -182,7 +205,7 @@ $('ai').onclick = async () => {
   note(realAI ? (realAI.local ? 'Real AI is on, and it runs on this device. Send your own photo, or type a bad thought in your own words.' : 'Real AI is on, through Claude. Send your own photo, or type a bad thought.') : 'The AI couldn\'t load here. The demo still works with its own rules.');
 };
 
-$('mark').innerHTML = logoSvg();
+$('mark').innerHTML = logoSvg(); silk($('silk'));
 for (const [k, p] of Object.entries(PICTURES)) shots[k] = await toPhoto(`data:image/svg+xml,${encodeURIComponent(p.svg)}`);
 reset();
 window.oxygen = { get user() { return u; } };
