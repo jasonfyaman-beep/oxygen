@@ -1,6 +1,6 @@
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(./fonts/geist.woff2) format("woff2")}
 /* Sky and liquid-oxygen blue, plus the yellow of a drop-down oxygen mask. One palette in both themes. */
-:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--sky:#8fd0ff;--pale:#e6f4ff;--ink:#0a2a4d;--soft:#587089;--mask:#ffc400;--cream:#fff0bd;--white:#fff;--page:#f7fbff;--line:rgba(10,42,77,.12);--blue:#1b6fc0;--atom-gap:#e6f4ff;
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--sky:#8fd0ff;--pale:#e6f4ff;--ink:#0a2a4d;--soft:#587089;--mask:#ffc400;--cream:#fff0bd;--white:#fff;--page:#fdf9f2;--line:rgba(10,42,77,.12);--blue:#1b6fc0;--atom-gap:#e6f4ff;
 --lift:0 1px 2px rgba(10,42,77,.06),0 3px 10px rgba(10,42,77,.05);--float:0 0 0 1px rgba(10,42,77,.05),0 24px 70px rgba(10,42,77,.13),0 4px 14px rgba(10,42,77,.06)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -104,3 +104,19 @@ footer{background:var(--ink);color:#c4d9ee;padding-block:24px 34px;display:flex;
   .wins,.atomtalk{grid-template-columns:minmax(0,1fr)}#gallery{grid-template-columns:1fr 1fr;gap:14px}#atom{max-width:220px;margin:auto}#ai{font-size:14px;padding-inline:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Morning light: warm where you talk, sky behind it. */
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 62% at 50% 34%,rgba(255,246,236,.97) 0,rgba(255,236,222,.82) 46%,rgba(255,226,212,0) 100%),linear-gradient(180deg,rgba(255,231,216,.72),rgba(255,214,200,.34) 62%,rgba(253,249,242,0))}
+.hero::after{background:linear-gradient(rgba(253,249,242,0),var(--page))}
+.intro{gap:12px}.intro h1{font-size:clamp(36px,4.9vw,66px)}
+.ask{background:rgba(255,253,248,.72);border-radius:30px;box-shadow:inset 0 0 0 1px #fff,0 26px 70px rgba(150,96,24,.17)}
+.ask form{border-radius:24px;min-height:64px;align-items:center;padding:8px 9px 8px 20px;gap:4px;background:#fff}.ask input{align-self:center}
+.cam{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;box-shadow:none;background:none;color:#7b6a52;display:grid;place-items:center}.cam:hover{background:#fff3da}
+.try button{background:#fff;box-shadow:0 1px 4px rgba(150,96,24,.13)}.try button:hover{background:#fff3da}
+.you{font-size:14.5px;color:#6b5b45}.you button{min-height:44px;padding:0 4px;border:0;background:none;box-shadow:none;color:#6b4a10;font-weight:540;text-decoration:underline;text-underline-offset:3px}
+#talk{height:min(440px,52vh);border-radius:24px;background:none;margin-bottom:6px}
+#talk[hidden]{display:none}#talk .ox-top,#talk .ox-foot,#talk .ox-today,#talk time{display:none}#talk .ox-scroll{padding:14px 14px 10px}
+#talk .ox-line:not(.mine)>.ox-say{background:#fff;border:0;border-radius:20px 20px 20px 7px;padding:11px 16px;max-width:min(88%,40ch);box-shadow:0 2px 10px rgba(150,96,24,.09)}
+#talk .ox-bub{background:#ffe9b8;border-radius:20px 20px 7px 20px;box-shadow:none}
+.talking .intro{padding-top:14px}.talking .intro h1{font-size:clamp(26px,3vw,38px)}.talking .pitch{display:none}
+@media(max-width:680px){#talk{height:min(400px,50vh)}}
