@@ -1,4 +1,14 @@
-# Demo video: 2 minutes (the limit is 3)
+# Demo video
+
+The main demo video is the finished film (1:35, music and sound effects, no voice needed). It's made in code: `film/`.
+
+If you want to add 10 seconds of the real bot on your phone, put it at the very end, after the logo. Film the bot texting you and your real photo passing. Keep the total under 3 minutes.
+
+What the film shows is made up on purpose: Sam and Riley aren't real, and the photos are drawn. It says so on screen.
+
+---
+
+# Older plan: a voiced walkthrough (backup)
 
 Judges decide fast, so the first sentence says what it is and the big moment comes before 0:45. Change any line that doesn't sound like you.
 

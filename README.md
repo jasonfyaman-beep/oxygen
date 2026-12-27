@@ -2,7 +2,7 @@
 
 **Your worst thought, fact-checked.** Oxygen is a habit coach for teens. It asks for one tiny task a day, with photo proof. When you say "I can never stay consistent", it checks that against your real record and shows you the photos.
 
-![How Oxygen works](docs/architecture.png)
+![The fact check: 13 of 15 days, not true](docs/screenshot.jpg)
 
 ## The idea
 
@@ -55,6 +55,8 @@ In the demo, Sam and Riley are made up and the pictures are drawn, with preset a
 - **Only checked photos are proof.** If the AI couldn't tell, the day counts, but the photo is never used as evidence.
 - **Unsure means ask, not accuse.** Below 70% sure, it asks for one retake, then takes your word.
 
+![How Oxygen works](docs/architecture.png)
+
 ## Results
 
 Measured on real models, on photos and messages kept out of tuning. Details and limits are in [docs/TESTING.md](docs/TESTING.md).
@@ -82,8 +84,11 @@ src/core/   the engine, fact check, safety rules, on-device AI
 src/bot/    Telegram connection and encrypted storage
 web/        the demo page
 test/       tests, 1,000 fake teens, a pretend Telegram
+film/       the demo video, made entirely in code (open film/film.html#play)
 ```
 
 ## Credits
 
-Built by Claude (an AI agent), directed by Vivan, for ForgeHacks December 2026. All code was written during the event. Models: [TinyCLIP](https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX) (MIT) and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) (Apache 2.0), run with [transformers.js](https://github.com/huggingface/transformers.js). Also uses [jpeg-js](https://github.com/jpeg-js/jpeg-js) and the [Oxygen typeface](https://fonts.google.com/specimen/Oxygen). MIT license.
+Built by Claude (an AI agent), directed by Vivan, for ForgeHacks December 2026. All code was written during the event. Models: [TinyCLIP](https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX) (MIT) and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) (Apache 2.0), run with [transformers.js](https://github.com/huggingface/transformers.js). Also uses [jpeg-js](https://github.com/jpeg-js/jpeg-js). MIT license.
+
+Font: Geist (SIL Open Font License). Icons in the video: Lucide (ISC). Click sounds: Kenney (CC0). The music and all other sounds were made in code. The video's style is inspired by [Tim Kochjar's Tables video](https://x.com/timkochjar/status/2092278549679886507).
