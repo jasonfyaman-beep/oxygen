@@ -30,6 +30,12 @@ for (;;) {
   if (!rest.some((l) => l.startsWith('TIMEZONE='))) rest.push('TIMEZONE=America/New_York');
   writeFileSync('.env', [`TELEGRAM_TOKEN=${token}`, ...rest, ''].join('\n'));
   console.log(`\n  It works. Your bot is @${r.result.username}.\n  When it says "Oxygen is running", open  https://t.me/${r.result.username}  on your phone and press Start.\n`);
+  if (process.stdin.isTTY) {
+    process.stdout.write('  Want the Oxygen app to open inside Telegram on your phone too? While Oxygen runs, it uses a free\n  Cloudflare link to this computer, and downloads their small tool once. Type y or n: ');
+    const yes = /^\s*y/i.test((await lines.next()).value ?? '');
+    if (yes) writeFileSync('.env', `${readFileSync('.env', 'utf8')}APP=phone\n`);
+    console.log(yes ? '\n  OK. Look for the "Open Oxygen" button in the chat.\n' : '\n  OK. It opens on this computer only. You still get every text.\n');
+  }
   break;
 }
 rl.close();

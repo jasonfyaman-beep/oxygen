@@ -1,10 +1,10 @@
 # Demo video
 
-The main demo video is the finished film (1:35, music and sound effects, no voice needed). It's made in code: `film/`.
+The main demo video is the finished film (1:35, music and sound effects). It's made in code: `film/`.
 
 If you want to add 10 seconds of the real bot on your phone, put it at the very end, after the logo. Film the bot texting you and your real photo passing. Keep the total under 3 minutes.
 
-What the film shows is made up on purpose: Sam and Riley aren't real, and the photos are drawn. It says so on screen.
+What the film shows is made up on purpose: Sam and Riley aren't real, and the photos are stock photos.
 
 ---
 

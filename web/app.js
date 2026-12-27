@@ -5,7 +5,9 @@ import { shrink } from './core/photo.js';
 import { atomSvg, logoSvg, week } from './core/atom.js';
 import { makeAI } from './core/ai.js';
 import { say } from './core/copy.js';
-import { PICTURES } from './pictures.js';
+import { view, entry, remember } from './core/view.js';
+import { PICTURES, pastPhoto } from './pictures.js';
+import { mountPhone } from './phone.js';
 import { silk } from './silk.js';
 
 const $ = (id) => document.getElementById(id), MIN = 60000, TZ = 'America/New_York';
@@ -13,7 +15,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 let now, u, ox, run = 0, busy = false, realAI = null, playing = false;
-const shots = {}; // ready-made pictures, turned into real pixels
+const shots = {}; // ready-made photos, read into pixels once
+let samLog = [], phone = null; // what Sam's phone shows
 
 async function toPhoto(src, extra = {}) {
   const img = new Image(); img.src = src; await img.decode();
@@ -24,11 +27,12 @@ async function toPhoto(src, extra = {}) {
   return { gray: shrink(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height), ref: url, image: { type: 'image/jpeg', base64: url.split(',')[1] }, ...extra };
 }
 
-// Drawn pictures come with a known answer. Photos you take go to the real AI if it's on.
+// With the real AI on, every photo goes to it. With it off, the sample photos have preset answers.
 const demoAI = {
   async checkPhoto(q) {
     const p = PICTURES[q.image.sample];
-    if (!p) return realAI ? think(realAI.checkPhoto(q)) : null;
+    if (realAI && !playing) return think(realAI.checkPhoto(q));
+    if (!p) return null;
     const want = { 'make your bed': 'made', 'pull the blanket flat': 'made', 'put both feet on the floor': 'feet' }[q.step];
     return { answer: want === q.image.sample ? 'yes' : 'no', sure: 1, sees: p.sees, private: false };
   },
@@ -39,12 +43,11 @@ const demoAI = {
 async function think(p) { note('The AI is reading that...'); const r = await p; note(r ? 'Real AI read that, on this device.' : 'The AI didn\'t answer, so the app used its own rules.'); return r; }
 const note = (t) => { $('note').textContent = t; };
 
-function bubble(log, cls, text, photo) {
+function bubble(log, cls, text) {
   const box = $(log), t = clock(local(now, TZ).min);
   box.querySelector('.empty')?.remove();
   if (box.dataset.t !== t) { box.append(el('time', '', t)); box.dataset.t = t; }
-  const b = el('div', `b ${cls}${photo ? ' pic' : ''}`);
-  if (photo) { const i = el('img'); i.src = photo; i.alt = cls.includes('mine') ? 'Photo Sam sent' : 'A past win'; b.append(i); if (text) b.append(el('span', '', text)); } else b.textContent = text;
+  const b = el('div', `b ${cls}`, text);
   box.append(b); box.scrollTo({ top: b.offsetHeight > box.clientHeight - 40 ? b.offsetTop - box.offsetTop - 30 : box.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
 }
 
@@ -67,7 +70,7 @@ function drawRecord() {
 function draw() {
   const t = local(now, TZ), w = week(u, t.date);
   $('time').textContent = clock(t.min); $('day').textContent = new Date(t.date + 'T12:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  $('atom').innerHTML = atomSvg(w); drawRecord(); drawRows();
+  $('atom').innerHTML = atomSvg(w); drawRecord(); drawRows(); phone.refresh();
   $('count').textContent = `This week Sam filled ${w.mine} of 6. Riley filled ${w.friend} of 2.`;
   $('gallery').replaceChildren(...u.wins.slice(-8).reverse().map((x) => {
     const f = el('figure'), i = el('img'), c = el('figcaption'); i.src = x.photo; i.alt = x.sees || x.step;
@@ -103,27 +106,26 @@ function reset() {
   [...past].forEach((c, i) => {
     const date = addDays(today, i - past.length), did = 'wht'.includes(c), hard = c === 'h' ? HARD[h++] : null, pic = c === 'h' ? 'feet' : 'made';
     u.days[date] = { date, status: did ? 'won' : c === 'r' ? 'rest' : 'missed', stage: 'closed', hard };
-    // No fingerprint on these, so the drawn pictures can be reused today without tripping the same-photo check.
-    if (did) u.wins.push({ date, at: now, step: u.ladder.steps[hard ? 2 : 0], rung: hard ? 2 : 0, hard, hash: '', trust: c === 't', sees: PICTURES[pic].sees, photo: shots[pic].ref });
+    // No fingerprint on these, so the sample photos can be used today without tripping the same-photo check.
+    if (did) u.wins.push({ date, at: now, step: u.ladder.steps[hard ? 2 : 0], rung: hard ? 2 : 0, hard, hash: '', trust: c === 't', sees: PICTURES[pic].sees, photo: pastPhoto(date, hard) });
   });
   if (!badMonth) u.notes.push({ date: addDays(today, -5), text: 'bro just stand up. you always feel better after' });
   u.noteAsked = addDays(today, -3);
   u.cheers.push(addDays(today, -2)); u.lines.push({ date: addDays(today, -2), text: 'lets gooo' });
   ox = new Oxygen({ ai: demoAI, now: () => now, keepPhoto: async (p) => p.ref, send: async (m) => {
-    const log = m.to === 'me' ? 'sam' : 'riley';
     if (playing && ['witness', 'badday'].includes(m.kind)) await new Promise((r) => setTimeout(r, 1700));
     if (m.check) { shown = m.check; draw(); if (innerWidth < 681) $('record').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }
-    bubble(log, m.kind, m.text, m.photo);
-    if (m.kind !== 'check') for (const a of m.album ?? []) bubble(log, 'memory', a.text, a.photo);
-    else if (m.album?.[0]) bubble(log, 'memory', m.album[0].text, m.album[0].photo);
+    if (m.to !== 'me') return bubble('riley', m.kind, m.text);
+    remember(samLog, entry(u, m, now)); await phone.refresh();
   } });
-  for (const [id, text] of [['sam', 'It\'s 6:49 AM. Sam\'s phone is about to buzz.'], ['riley', 'Riley said yes to being backup. It\'s quiet until Sam skips.']]) { $(id).replaceChildren(el('p', 'empty', text)); $(id).dataset.t = ''; }
-  note('Sam and Riley are made up, and the pictures are drawn. The app logic is real.'); draw();
+  samLog = []; phone.reset();
+  $('riley').replaceChildren(el('p', 'empty', 'Riley said yes to being backup. It\'s quiet until Sam skips.')); $('riley').dataset.t = '';
+  note('Sam and Riley are made up, and these are stock photos. The app logic is real.'); draw();
 }
 
 // Move the clock minute by minute until something happens.
 async function ahead() {
-  const count = () => $('sam').children.length + $('riley').children.length, from = count(), start = now;
+  const count = () => (samLog.at(-1)?.id ?? 0) + $('riley').children.length, from = count(), start = now;
   do { now += MIN; await ox.tick(u); } while (count() === from && now - start < 26 * 60 * MIN);
   draw();
 }
@@ -131,9 +133,9 @@ async function act(job) { // one thing at a time
   if (busy) return; busy = true;
   try { await job(); } catch (e) { note('That didn\'t work. Try again.'); console.error(e); } finally { busy = false; draw(); }
 }
-const samSays = async (t) => { bubble('sam', 'mine', t); await ox.text(u, t); };
+const samSays = async (t) => { remember(samLog, { who: 'me', kind: 'text', text: t, at: now }); await phone.refresh(); await ox.text(u, t); };
 const rileySays = async (t) => { bubble('riley', 'mine', t); await ox.friendText(u, t); };
-const samSends = async (p) => { bubble('sam', 'mine', '', p.ref); await ox.photo(u, p); };
+const samSends = async (p) => { remember(samLog, { who: 'me', kind: 'photo', at: now, local: p.ref }); await phone.refresh(); await ox.photo(u, p); };
 const pic = (k) => ({ ...shots[k], image: { ...shots[k].image, sample: k } });
 
 const STORY = [
@@ -159,25 +161,25 @@ async function play() {
 const stopStory = () => { if (playing) { run++; playing = false; $('play').textContent = 'Play the worst day'; } };
 
 function chips(id, list) { $(id).replaceChildren(...list.map(([t, f]) => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { stopStory(); act(f); }; return b; })); }
-chips('samChips', [
+// Sam's phone is the real app screen (phone.js), the same one the Telegram bot opens. Here it talks to the engine on this page.
+const SAM = [
   ...['i can never stay consistent', 'this week was a waste', 'i missed a day so what\'s the point', 'i\'m so lazy', 'why', 'i can\'t today'].map((t) => [t, () => samSays(t)]),
   ...Object.entries(PICTURES).slice(0, 3).map(([k, p]) => [`Photo: ${p.label.toLowerCase()}`, () => samSends(pic(k))]),
-  ['Your own photo', async () => $('file').click()],
   ['Rest', () => samSays('rest')], ['Wins', () => samSays('wins')],
-]);
-chips('rileyChips', ["get up, let's go", 'proud of you', 'you\'re pathetic', 'STOP'].map((t) => [t, () => rileySays(t)]));
-for (const [f, i, go] of [['samForm', 'samText', samSays], ['rileyForm', 'rileyText', rileySays]]) {
-  $(f).onsubmit = (e) => { e.preventDefault(); const t = $(i).value.trim(); if (!t || busy) return; $(i).value = ''; stopStory(); act(() => go(t)); };
-}
-$('file').onchange = async (e) => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+].map(([t, f]) => [t, () => { stopStory(); act(f); }]);
+async function samOwn(f) {
   const url = URL.createObjectURL(f);
   await act(async () => {
     let p; try { p = await toPhoto(url); } catch { note('Your browser can\'t open that kind of photo. Try a JPG or a screenshot.'); return; } finally { URL.revokeObjectURL(url); }
     if (!realAI) note('Real AI is off, so your photo is taken on trust. Turn it on at the top.');
     await samSends(p);
   });
-};
+}
+phone = mountPhone($('sam'), { state: () => view(u, now, samLog, (w) => w.photo), src: (p) => p, say: (t) => { stopStory(); return act(() => samSays(t)); }, photo: (f) => { stopStory(); return samOwn(f); }, chips: () => SAM });
+chips('rileyChips', ["get up, let's go", 'proud of you', 'you\'re pathetic', 'STOP'].map((t) => [t, () => rileySays(t)]));
+for (const [f, i, go] of [['rileyForm', 'rileyText', rileySays]]) {
+  $(f).onsubmit = (e) => { e.preventDefault(); const t = $(i).value.trim(); if (!t || busy) return; $(i).value = ''; stopStory(); act(() => go(t)); };
+}
 // The big box at the top is Sam's keyboard too. Then the page moves down to where the answer lands.
 const toAnswer = () => $('sheet').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
 $('askForm').onsubmit = (e) => { e.preventDefault(); const t = $('askText').value.trim(); if (!t || busy) return; $('askText').value = ''; stopStory(); toAnswer(); act(() => samSays(t)); };
@@ -206,6 +208,6 @@ $('ai').onclick = async () => {
 };
 
 $('mark').innerHTML = logoSvg(); silk($('silk'));
-for (const [k, p] of Object.entries(PICTURES)) shots[k] = await toPhoto(`data:image/svg+xml,${encodeURIComponent(p.svg)}`);
+for (const [k, p] of Object.entries(PICTURES)) shots[k] = await toPhoto(p.src);
 reset();
 window.oxygen = { get user() { return u; } };

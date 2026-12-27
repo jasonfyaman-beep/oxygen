@@ -8,6 +8,7 @@
 <meta name="description" content="Oxygen fact-checks your worst thoughts with your own photos.">
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./phone.css">
 </head>
 <body>
 <div class="hero">
@@ -40,12 +41,7 @@
     <div class="record" id="record" aria-live="polite"></div>
     <p class="note" id="note" role="status"></p>
   </div>
-  <article class="phone sam" aria-label="Sam's phone">
-    <h2>Sam's phone</h2>
-    <div class="log" id="sam" role="log" tabindex="0" aria-label="Sam's messages"></div>
-    <div class="chips" id="samChips"></div>
-    <form id="samForm"><input id="samText" aria-label="Type as Sam" placeholder="Reply as Sam" autocomplete="off" maxlength="300"><button type="submit">Send</button></form>
-  </article>
+  <article class="sam" id="sam" aria-label="Sam's phone, the Oxygen app"></article>
   <article class="phone riley" aria-label="Riley's phone">
     <h2>Riley's phone</h2>
     <div class="log" id="riley" role="log" tabindex="0" aria-label="Riley's messages"></div>
@@ -57,7 +53,7 @@
 </section>
 
 <section class="days-table">
-  <div class="dhead"><div><h2>Every day it counted</h2><p>This is the whole record behind the answer. <span class="tag">Sam is made up, pictures are drawn</span></p></div>
+  <div class="dhead"><div><h2>Every day it counted</h2><p>This is the whole record behind the answer. <span class="tag">Sam is made up, photos are stock</span></p></div>
   <div class="filters" id="filters"><button type="button" data-f="all" aria-pressed="true">All days</button><button type="button" data-f="won" aria-pressed="false">Done</button><button type="button" data-f="missed" aria-pressed="false">Missed</button></div></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Sam's record"><table><thead><tr><th>Day</th><th>Task</th><th>Result</th><th>Photo</th><th>Photo check</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
@@ -108,7 +104,6 @@
 </section>
 </main>
 <footer><p>Built for ForgeHacks December 2026. Built by Claude (an AI agent), directed by Vivan.</p><p>Oxygen is an AI, not a counselor. In the US, call or text 988 any time.</p></footer>
-<input type="file" id="file" accept="image/*" hidden>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

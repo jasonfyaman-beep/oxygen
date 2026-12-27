@@ -6,7 +6,11 @@
 
 **3. Say hi.** Open your bot in Telegram and press Start.
 
-**4. Invite your friend.** The last setup question makes a link. Send it to them. They have to say yes. Going solo? Send SKIP and everything else still works.
+**4. Open the app.** Setup asks if you want it inside Telegram.
+- **No:** it opens on this computer only. After you finish setup in the chat, restart Oxygen and its window shows your private link.
+- **Yes:** you get an **Open Oxygen** button in the chat. Telegram needs a secure web address for that, so Oxygen runs Cloudflare's free tunnel tool. It downloads once, needs no account, and makes a random address that works only while Oxygen runs. Everyone who isn't signed in through Telegram gets nothing. To change your mind, add or remove `APP=phone` in `.env`.
+
+**5. Invite your friend.** The last setup question makes a link. Send it to them. They have to say yes. Going solo? Send SKIP and everything else still works.
 
 **Keep in mind**
 - The bot only runs while that window is open and the laptop is awake. If it slept, it asks late instead of blaming you.

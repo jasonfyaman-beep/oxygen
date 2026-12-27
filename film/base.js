@@ -16,8 +16,10 @@ const blur=(el,b)=>{el.style.filter=b>.12?`blur(${b.toFixed(2)}px)`:'none'};
 const h=(html,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;return d};
 const ic=(n,s=24,c='currentColor',w=2)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const picURI=k=>'data:image/svg+xml,'+encodeURIComponent(PIC[k]);
-const img=(k,css='')=>`<img src="${picURI(k)}" style="${css}">`;
+const PHD={made:'made4',feet:'feet1'},picURI=k=>'photos/'+(PHD[k]||k)+'.jpg';
+// which real photo stands in for which of Sam's days
+const DAYPIC={16:'made4',15:'feet1',14:'made3',12:'made2',11:'made7',9:'made8',8:'made1',7:'made6',6:'feet2',5:'made5',3:'made2',1:'made7',30:'made3'};
+const img=(k,css='')=>`<img decoding="sync" src="${picURI(k)}" style="${css}">`;
 // the Oxygen mark: 6 filled electrons, 2 open ones for a friend
 function mark(size,{line=INK,dot=MASK,spark='#fff',gap='none',spin=0}={}){const a=[-103,-77,167,193,-13,103],o=[13,77];const p=d=>[100+74*Math.cos((d+spin)*Math.PI/180),100+74*Math.sin((d+spin)*Math.PI/180)].map(v=>v.toFixed(2));
  return `<svg class="mk" width="${size}" height="${size}" viewBox="0 0 200 200"><circle cx="100" cy="100" r="74" fill="none" stroke="${line}" stroke-width="9"/><circle cx="100" cy="100" r="38" fill="${line}"/><path d="M100 70c4 19.300 10.700 26 30 30-19.300 4-26 10.700-30 30-4-19.300-10.700-26-30-30 19.300-4 26-10.700 30-30z" fill="${spark}"/>${a.map(d=>{const[x,y]=p(d);return `<circle cx="${x}" cy="${y}" r="15" fill="${dot}" stroke="${line}" stroke-width="7"/>`}).join('')}${o.map(d=>{const[x,y]=p(d);return `<circle cx="${x}" cy="${y}" r="12.500" fill="${gap==='none'?'#dff1ff':gap}" stroke="${line}" stroke-width="6"/>`}).join('')}</svg>`}

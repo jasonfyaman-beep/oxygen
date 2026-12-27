@@ -6,7 +6,7 @@
 **Video link:** [YouTube, public, under 3 minutes]
 **Repo link:** [public GitHub repo]
 **Demo link:** [Vercel link]
-**Pictures to upload:** docs/architecture.png, docs/logo.png, and a screenshot of the 13 of 15 card
+**Pictures to upload:** the numbered Devpost pictures
 **Built with:** javascript, node.js, transformers.js, onnx, tinyclip, minilm, telegram-bot-api, claude
 
 Anything in [brackets] is yours. Don't submit with brackets left.
@@ -25,6 +25,8 @@ I looked at what people say online about staying consistent. The same sentence k
 - **If you skip:** a blunt call-out and a smaller task, down to "put both feet on the floor." Then a friend who said yes hears that you skipped, never why.
 - **If you turn on yourself:** it runs a fact check. It counts your days, shows photos that passed the check, and gives a verdict. Then it reads you a line you wrote to yourself on a good day.
 - **If the thought is true, it says so.** One day out of 15 gets "right now, that's mostly true. It's a number, not a personality."
+
+**It texts you, and it opens.** Oxygen lives in Telegram, so it can text first. The big messages arrive as designed cards, and the same bot opens as a small app with your chat, your days and your wins.
 
 Your week is an oxygen atom. Oxygen has 6 outer electrons and needs 8 to be stable. You fill 6. A friend fills 2.
 
@@ -63,12 +65,13 @@ Measured on real photos and messages kept out of tuning. These are small tests.
 - It's worst at telling a clean desk from a messy one.
 - It reads English only, and it will miss some serious messages. It says it's an AI and points to 988 and a trusted adult.
 - The bot runs from a laptop that has to stay on.
+- The app has only been tested in a normal browser with a pretend Telegram, not inside the real one yet.
 
 ## What I learned
 [Yours. One honest thing.]
 
 ## What's next
-A two-week test with real teens, and a phone app so photos never touch a chat service.
+A two-week test with real teens, and a version that runs fully on the phone, so photos never touch a chat service.
 
 ## New work
 All of this code was written during ForgeHacks. [If it's still true: "I also work on a separate habit app. Oxygen is a new project and shares no code with it."]

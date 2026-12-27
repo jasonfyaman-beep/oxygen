@@ -29,7 +29,7 @@ export function newUser(o = {}) {
 }
 
 export class Oxygen {
-  // send({to:'me'|'friend', text, buttons?, photo?, album?, kind, user})
+  // send({to:'me'|'friend', text, buttons?, photo?, album?, check?, look?, kind, user})
   constructor({ ai = null, send, now = Date.now, keepPhoto = async (p) => p?.ref ?? null, dropPhotos = async () => {}, inviteLink = () => '' }) {
     Object.assign(this, { ai, sendRaw: send, now, keepPhoto, dropPhotos, inviteLink });
   }
@@ -225,7 +225,7 @@ export class Oxygen {
     // 2. The AI looks.
     const r = this.ai ? await this.ai.checkPhoto({ image: p.image, step, proof, hand: d.hand, look: lookFor(u.ladder, d.rung) }) : null;
     if (r?.private) { await this.dropPhotos(u, p); return this.me(u, 'reply', say.privatePhoto()); }
-    if (r?.answer === 'no') { d.tries++; return this.me(u, 'reply', say.notIt(r.sees, d.hand ? `${step}, with your hand in the shot` : step)); }
+    if (r?.answer === 'no') { d.tries++; return this.me(u, 'reply', say.notIt(r.sees, d.hand ? `${step}, with your hand in the shot` : step), { look: { sees: r.sees, answer: 'no' } }); }
     if (r?.answer === 'unclear' && d.tries < 1) { d.tries++; return this.me(u, 'reply', say.retake()); }
 
     // 3. Clear yes, or a second "can't tell" (or no AI): take their word. Wrongly calling
@@ -234,7 +234,7 @@ export class Oxygen {
     const late = d.stage === 'told' || d.stage === 'evening';
     d.status = 'won'; d.stage = 'closed';
     u.wins.push({ date: t.date, at: this.now(), step, rung: d.rung, hard: d.hard, hash, trust, sees: trust ? '' : r.sees, photo: await this.keepPhoto(p, u) });
-    await this.me(u, 'win', say.win(u, { sees: trust ? '' : r.sees, rung: d.rung, hard: d.hard, trust, late, wk: week(u, t.date) }), { atom: week(u, t.date) });
+    await this.me(u, 'win', say.win(u, { sees: trust ? '' : r.sees, rung: d.rung, hard: d.hard, trust, late, wk: week(u, t.date) }), { atom: week(u, t.date), look: { sees: trust ? '' : r.sees, answer: trust ? 'trust' : 'yes' } });
     // A good, full-size day is the time to write to the person who'll have the bad one.
     const last = u.notes.at(-1)?.date;
     if (!d.hard && !this.gentle(u) && u.wins.length >= 2 && (!last || last < addDays(t.date, -7)) && u.noteAsked !== weekOf(t.date)) {

@@ -16,6 +16,8 @@ Dec 24, 2026. Tests marked "real models" ran the actual AI in a desktop browser 
 - Some "wrong" passes are fair. A photo of shoes on a sidewalk also counts as being outside.
 - Not tested, so the AI can never refuse them: habits you type yourself, trash, open windows, "pull the blanket flat".
 
+The 11 stock photos used as Sam's record were run through the same model: all 11 pass (0.85 to 0.999, needs 0.7). They were picked for the demo, so they aren't part of the score above.
+
 ## Messages (real models)
 
 90 short messages written by Claude to sound like teens. 34 to tune, 56 to score.
@@ -28,7 +30,7 @@ Dec 24, 2026. Tests marked "real models" ran the actual AI in a desktop browser 
 
 | Test | Result |
 |---|---|
-| Automatic tests | 50 of 50 pass |
+| Automatic tests | 59 of 59 pass |
 | Fake teens: 1,000 of them, 30 days each | 136,774 messages, 4,406 fact checks, 0 broken promises |
 | Every fact check in that run was recounted a second way | all matched |
 | Broke the code on purpose in 8 ways | tests caught all 8 |
@@ -44,8 +46,9 @@ The fake teens check these promises after every message: never first at night or
 
 ## Not tested yet
 
-- Photos outside the browser. On a real Windows PC the install, all 50 tests and the message AI worked, but no photo has been checked there yet.
+- Photos outside the browser. On a real Windows PC the install, the first 50 tests and the message AI worked, but no photo has been checked there yet.
 - Real Telegram. The tests use a pretend server that follows Telegram's rules.
+- The app inside Telegram on a phone, and the Cloudflare link that makes it possible. The app itself was tested in a normal browser at phone size, with the real bot code behind it.
 - The AI inside the Telegram bot during a real chat.
 - The whole demo page with real AI switched on. The AI code was tested in a real browser by itself.
 - Real teens. Nobody has used this for a week.

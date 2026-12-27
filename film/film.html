@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Oxygen film</title><link rel="stylesheet" href="film.css"></head><body><div id="stage"></div>
-<script src="icons.js"></script><script src="pics.js"></script><script src="base.js"></script><script src="scenes1.js"></script><script src="scenes2.js"></script><script src="scenes3.js"></script><script src="scenes4.js"></script>
+<script src="icons.js"></script><script src="base.js"></script><script src="scenes1.js"></script><script src="scenes2.js"></script><script src="scenes3.js"></script><script src="scenes4.js"></script>
 <script>const DUR=95.3;let errs=[];function R(t){for(const s of ACTS){const on=t>=s.a&&t<s.b;s.el.style.display=on?'block':'none';if(on){try{s.draw(t,s.st)}catch(e){errs.push(s.el.id+' '+t.toFixed(2)+' '+e.message);throw e}}}}
 window.R=R;window.ready=()=>document.fonts.status==='loaded'&&[...document.images].every(i=>i.complete);document.fonts.load('500 40px Geist').then(()=>document.fonts.ready).then(()=>R(0));
 if(location.hash==='#play'){const a=performance.now();(function f(){R(((performance.now()-a)/1000)%DUR);requestAnimationFrame(f)})()}</script></body></html>
