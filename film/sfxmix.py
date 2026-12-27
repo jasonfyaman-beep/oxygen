@@ -2,7 +2,7 @@ import numpy as np,glob,json
 from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,fftconvolve,resample_poly,resample
 from scipy.ndimage import minimum_filter1d
-SR=48000;D=95.3;N=int(SR*D);rng=np.random.default_rng(3)
+SR=48000;D=159.3;N=int(SR*D);rng=np.random.default_rng(3)
 bp=lambda x,a,b,o=2:sosfilt(butter(o,[a,b],'band',fs=SR,output='sos'),x,axis=0)
 hp=lambda x,f,o=2:sosfilt(butter(o,f,'high',fs=SR,output='sos'),x,axis=0);lp=lambda x,f,o=2:sosfilt(butter(o,f,'low',fs=SR,output='sos'),x,axis=0)
 def rd(p):
@@ -23,9 +23,10 @@ def chime(notes,gap=.07,L=1.5):
     return o
 def mouse():n=int(.09*SR);t=np.arange(n)/SR;x=bp(rng.standard_normal(n),1500,6500);y=x*np.exp(-t*420)+.55*np.roll(x,int(.055*SR))*np.where(t>.055,np.exp(-(t-.055)*480),0);y+=.35*np.sin(2*np.pi*240*t)*np.exp(-t*130);return np.stack([y,y],1)
 r=np.random.default_rng(9);n=int(1.6*SR);IR=r.standard_normal((n,2))*np.exp(-np.arange(n)/SR*4.6)[:,None];IR=lp(hp(IR,300),6500);IR/=np.sqrt((IR**2).sum(0))
+OFF=0
 fx=np.zeros((N,2));wet=np.zeros((N,2));LOG=[]
 def put(x,at,db,pitch=0,w=.12,align='peak',pan=0):
-    x=x.copy()
+    at=at+OFF;x=x.copy()
     if pitch:x=resample(x,max(8,int(len(x)/2**(pitch/12))),axis=0)
     e=np.sqrt(np.convolve((x**2).mean(1),np.ones(480)/480,'same'));pk=e.argmax() if align=='peak' else 0;x*=10**(db/20)/max(e.max(),1e-9)
     if pan:x[:,0]*=1-pan;x[:,1]*=1+pan
@@ -82,16 +83,47 @@ word([56.5,56.74,56.98,57.2,57.42],-20,523);W(57.7,-14,.5,39);B(57.78,-12);W(58.
 B(62.2,-8);W(62.2,-13,.8,43);word([62.36,62.5,62.62,62.74,62.86,62.98],-23,523);[ (put(K('switch_002'),t+.05,-17,0,.2),P(t+.06,-19,f)) for t,f in((63.2,587),(63.52,659),(64.02,698),(64.52,784),(65.04,880),(65.62,1047))];W(66.7,-15,.6,44)
 # 16 text it
 P(66.76,-21,392);word([66.98,67.14,67.28,67.42],-20,587);W(67.72,-14,.5,45);B(67.8,-13);W(68.36,-17,.5,46);P(68.72,-18,784);P(68.9,-18,988);W(70.36,-17,.5,47)
+OFF=32
 # 17 chat
 P(70.62,-20,392);typ(70.98,72.05,20,-23);M(72.3,-13);put(K('maximize_006'),72.45,-19,0,.2);W(72.66,-17,.6,48);P(73.0,-15,494);W(73.55,-21,.5,49)
 for a,d,f in((74.02,74.62,587),(74.72,75.22,659),(75.32,76.42,784)):put(tick[0],a+.04,-23,3,.2);P(d+.05,-18,f)
 put(K('click_003'),76.44,-14,0,.1);W(76.6,-16,.55,50);[P(t+.04,-18,f) for t,f in((77.34,659),(77.66,784),(77.92,880),(78.16,988))];put(chime([77,81,84,89],.06,1.6),78.58,-13,0,.5,'start');W(79.62,-9,.7,51,a=400,b=8500)
+OFF=40
 # 18 truth
 word([79.92,80.04,80.14,80.28,80.42],-22,440);W(81.45,-22,.45,52);word([81.68,81.84,82,82.14,82.26,82.36],-20,523);W(82.7,-14,.5,53);B(82.78,-12);W(83.72,-15,.55,54)
 # 19 page
 B(83.98,-11);M(84.86,-13);W(85.16,-13,.6,55);M(85.8,-13);[put(tick[i%3],85.92+i*.07,-24,i,.1) for i in range(6)];B(86.4,-13);P(86.42,-15,392);[P(t,-20,f) for t,f in((86.55,523),(86.7,587),(86.9,698))];W(87.5,-18,.7,56,a=700,b=8000);W(87.9,-16,.5,57);put(chime([81,88],.07,1.2),88.04,-15,0,.4,'start')
+OFF=64
 # 21-22 home
 word([89.04,89.3,89.56,89.84],-19,523);W(90.2,-13,.5,58);B(90.26,-12);put(riser(1.5),91.36,-13,0,.25);B(91.42,-4,L=2.8);W(91.44,-11,.9,59);put(chime([65,72,77,81,84,89],.055,3),91.5,-13,0,.8,'start')
+OFF=0
+# 23 it lives in telegram
+word([70.62,70.78,70.94,71.08],-20,523);P(71.34,-18,988);W(71.62,-13,.5,70);B(71.7,-12);W(73.4,-14,.7,71,a=300,b=5200)
+# 24 the texts
+buz=lambda at,db=-17:[put(np.stack([np.sin(2*np.pi*168*np.arange(int(.16*SR))/SR)*np.hanning(int(.16*SR))]*2,1),at+d,db,0,.02,'start') for d in(0,.21)]
+buz(74.3);put(chime([81,88],.09,1.2),74.36,-13,0,.4,'start');word([74.38,74.46,74.53,74.6],-26,587);W(76.2,-23,.6,72)
+buz(77.62);P(77.66,-15,523);word([77.78,77.86,77.94,78.0,78.08],-26,494)
+typ(80.0,80.55,12,-26);put(K('maximize_006'),80.64,-17,0,.2);P(80.68,-17,440);buz(81.5);W(81.52,-15,.5,73);put(chime([77,81,88],.07,1.5),81.56,-12,0,.5,'start');B(81.6,-12);[P(82.0+i*.05,-24,660+45*i) for i in range(10)];W(83.0,-23,.6,74)
+M(84.92,-16);put(K('maximize_006'),85.04,-15,0,.2);P(85.08,-18,587);buz(86.0);put(chime([77,81,84,89],.06,1.6),86.08,-12,0,.5,'start');W(88.5,-20,.5,75)
+# the app opens
+M(89.0,-10);W(89.24,-9,.8,76,a=280,b=7600);B(89.34,-7);put(chime([72,77,84,89],.05,2),89.4,-15,0,.6,'start');W(90.5,-20,.7,77)
+M(92.2,-12);W(92.3,-16,.45,78);[put(tick[i%3],92.4+i*.07,-19,i*.6,.12) for i in range(7)];[put(tick[i%3],93.4+1.5*(i/12)**.8,-24,i*.3,.1) for i in range(12)]
+M(95.7,-12);W(95.85,-13,.8,79);[P(95.86+i*.055,-21,523*2**([0,2,4,7,9,12,14,16,19][i]/12)) for i in range(9)]
+W(98.9,-10,.7,80,a=300,b=7800);B(99.05,-7);P(99.1,-16,392);P(99.24,-16,523);put(chime([77,84,88,93],.05,2),99.36,-15,0,.6,'start');W(102.3,-14,.6,81,a=700,b=8200)
+# 25 the atom
+W(111.75,-13,.7,82)
+for i,t in enumerate([113.0,113.25,113.5,113.75,114.0,114.25]):f=[523,587,659,784,880,1047][i];P(t+.03,-13,f);put(K('drop_002'),t+.02,-21,i*1.5,.2)
+W(115.6,-17,.5,83);P(115.78,-12,1175);W(116.1,-17,.5,84);P(116.28,-12,1319);B(116.5,-6);W(116.5,-12,.6,85);put(chime([72,77,81,84,89,93],.045,2.6),116.52,-11,0,.8,'start');W(119.6,-17,.5,86)
+# 26 serious: almost nothing
+P(129.1,-28,262);P(129.9,-26,196);[(put(K('switch_002'),132.8+i*.4,-20,-3,.2),P(132.82+i*.4,-25,[330,294,262][i])) for i in range(3)];put(chime([69,76],.12,2.2),134.72,-22,0,.7,'start');put(chime([72,76],.12,2.2),135.22,-23,0,.7,'start')
+# 27 how it works
+word([138.72,138.9,139.42,139.6],-20,523);W(139.98,-13,.5,87);B(140.04,-12);W(141.05,-14,.7,88)
+for i in range(3):
+    a=141.2+i*1.15;W(a+.08,-16,.45,89+i);put(K('drop_003'),a+.14,-14,i*2,.2);[P(a+.28+k*.16,-21,[587,698,880][k]) for k in range([2,3,1][i])]
+    if i<2:P(142.24+i*1.15,-14,[784,988][i])
+put(K('confirmation_001'),143.85,-17,0,.3);[P(144.74+i*.2,-17,[659,784,988][i]) for i in range(3)];W(146.9,-14,.6,93)
+for i in range(3):W(147.46+i*.5,-17,.45,94+i);put(K('drop_003'),147.54+i*.5,-14,i*2,.2);[put(tick[1],147.5+i*.5+.8*(k/12)**1.6,-25,2+k*.4,.1) for k in range(12 if i<2 else 1)]
+P(149.44,-20,392);W(152.75,-15,.6,97)
 wet=np.stack([fftconvolve(wet[:,c],IR[:,c])[:N] for c in(0,1)],1);fx+=hp(wet,250)
 sr,mus=wavfile.read('music.wav');mus=mus.astype(float)/32768
 # let the hits breathe: music dips a touch under loud effects

@@ -5,9 +5,9 @@ w,n=int(sys.argv[1]),int(sys.argv[2]);OUT=sys.argv[3];A=float(sys.argv[4]);B=flo
 CH=60 # each worker takes blocks of a second, so nearby frames share work
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--force-color-profile=srgb','--hide-scrollbars']);g=b.new_page(viewport={'width':1920,'height':1080});cdp=g.context.new_cdp_session(g)
-    g.goto('file:///home/claude/oxygen/film/film.html');g.wait_for_function('window.ready&&window.ready()');g.wait_for_timeout(400)
+    g.goto('file:///home/claude/film/src/film.html');g.wait_for_function('window.ready&&window.ready()');g.wait_for_timeout(400)
     def shot(t):
-        g.evaluate(f'R({max(0,min(95.29,t))})');d=cdp.send('Page.captureScreenshot',{'format':'jpeg','quality':96,'optimizeForSpeed':True})['data'];return cv2.imdecode(np.frombuffer(base64.b64decode(d),np.uint8),1)
+        g.evaluate(f'R({max(0,min(159.29,t))})');d=cdp.send('Page.captureScreenshot',{'format':'jpeg','quality':96,'optimizeForSpeed':True})['data'];return cv2.imdecode(np.frombuffer(base64.b64decode(d),np.uint8),1)
     T=time.time();done=0;tot=0;LK=-9;LZ=None
     for k in range(round(A*FPS),round(B*FPS)):
         if (k//CH)%n!=w: continue

@@ -1,0 +1,82 @@
+/* The Oxygen app. Sized by its own box, so it looks the same in Telegram, in a browser and in the demo. */
+.ox{--soft:#587089;container-type:inline-size;position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;color:#0a2a4d;font:440 16px/1.45 Geist,system-ui,sans-serif;letter-spacing:-.015em;
+background:radial-gradient(60% 34% at 104% 72%,#c9e7ff 0,rgba(201,231,255,0) 100%),radial-gradient(56% 30% at -8% 96%,#fff0c4 0,rgba(255,240,196,0) 100%),radial-gradient(50% 26% at 100% 4%,#dff0ff 0,rgba(223,240,255,0) 100%),#f5f9fe;-webkit-font-smoothing:antialiased}
+.ox *{box-sizing:border-box;min-width:0}.ox [hidden]{display:none!important}
+.ox p,.ox h2,.ox dl,.ox dd,.ox figure{margin:0}
+.ox h2{font-size:28px;line-height:1.08;letter-spacing:-.042em;font-weight:580;text-wrap:balance}
+.ox button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;min-height:0;border:0;box-shadow:none;background:none;padding:0;border-radius:12px}
+.ox small{font-size:13.5px;color:var(--soft)}
+.ox-small{font-size:13.5px;color:var(--soft)}
+.ox-row{display:flex;align-items:center;gap:10px}
+.ox img{display:block;object-fit:cover;background:#dcebf8}
+.ox-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;flex:none}
+.ox-brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:620;letter-spacing:-.04em}.ox-brand i{width:30px;display:block}.ox-brand svg{display:block;width:100%}
+.ox-week{background:#ffc400;border-radius:9px;padding:4px 11px;font-size:14px;font-weight:560}
+.ox-body{flex:1;min-height:0;position:relative}.ox-body>section{position:absolute;inset:0}
+.ox section{padding:0}.ox .ox-scroll{height:100%;overflow-y:auto;overflow-x:hidden;padding:6px 16px 18px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cfdeec transparent}
+.ox-scroll:focus-visible{outline-offset:-4px}
+
+.ox-today{position:relative;border-radius:24px;overflow:hidden;isolation:isolate;box-shadow:0 14px 40px rgba(20,80,146,.18)}
+.ox-today canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ox-today>div{padding:20px 20px 20px;display:grid;gap:8px;justify-items:start;font-size:14.5px}
+.ox-today h2{font-size:clamp(28px,9cqw,40px);max-width:11ch}
+.ox-today button{display:flex;align-items:center;gap:9px;background:#0a2a4d;color:#fff;border-radius:14px;min-height:46px;padding:0 18px;margin-top:8px;font-weight:520;font-size:16px}.ox-today button:hover{background:#143d6b}.ox-today button span{line-height:0}
+
+.ox-log{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+.ox-log time{align-self:center;font-size:12.5px;color:var(--soft)}
+.ox-line{display:grid;gap:9px;justify-items:start}.ox-line.mine{justify-items:end}
+.ox-bub{background:#fff;border-radius:18px;padding:10px 16px;max-width:86%;overflow-wrap:anywhere;box-shadow:0 8px 30px rgba(10,42,77,.07),0 1px 2px rgba(10,42,77,.04)}.ox-bub.pic{padding:5px}.ox-bub img{width:200px;max-width:100%;aspect-ratio:4/3;border-radius:14px}
+.ox-say{white-space:pre-line;font-weight:460;overflow-wrap:anywhere;max-width:36ch}.ox-say span{display:inline-block}
+.ox-card{width:100%;background:#fff;border-radius:20px;box-shadow:0 14px 46px rgba(10,42,77,.09),0 0 0 1px rgba(10,42,77,.04);padding:16px 18px 18px;display:grid;gap:11px}
+.ox-check q{font-size:20px;font-weight:560;line-height:1.24;letter-spacing:-.028em;overflow-wrap:anywhere}.ox-check p{line-height:1.45}.ox-check>.ox-row{flex-wrap:wrap}
+.ox-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(10,42,77,.13);border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(10,42,77,.07);white-space:nowrap;padding:5px 11px;font-size:14.5px}.ox-pill span{color:#2f86e5;line-height:0}
+.ox-count{border-radius:18px;padding:6px 14px;font-size:15.5px;color:var(--soft)}.ox-count b{font-weight:560;color:#0a2a4d}.ox-count>i{width:70px;height:5px;border-radius:3px;background:linear-gradient(90deg,#2f9be5 var(--n),#d9ecfb 0);margin-right:3px}
+.ox-verdict{background:#ffc400;border-radius:11px;padding:6px 13px;font-weight:600;letter-spacing:-.025em}.ox-verdict.plain{background:#0a2a4d;color:#fff}
+.ox-proof{border-top:1px solid #e3ebf3;padding-top:12px;display:grid;gap:9px}.ox-proof .ox-row i{width:24px;height:24px;flex:none;border-radius:7px;background:#eef4fa;display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--soft)}.ox-proof img{width:60px;height:45px;flex:none;border-radius:9px}.ox-proof b{font-weight:480;white-space:nowrap}.ox-proof small{margin-left:auto;text-align:right}
+.ox-look{padding:0;gap:0;overflow:hidden}.ox-look>.ox-row{padding:9px 15px;border-bottom:1px solid #e8eff6;justify-content:space-between;font-size:14.5px}
+.ox-split{display:flex}.ox-split>img{object-position:50% 90%;width:38%;flex:none;min-height:100%}.ox-split dl{flex:1}.ox-split dl>div{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;font-size:13.5px;line-height:1.35;align-items:center}.ox-split dl>div+div{border-top:1px solid #eef3f8}.ox-split dt{color:var(--soft);white-space:nowrap}.ox-split dd{font-weight:540;text-align:right}
+.ox-done{display:flex;gap:10px;align-items:flex-start;font-weight:500}.ox-done>span:first-child{color:#2f86e5;line-height:0;margin-top:2px;flex:none}
+.ox-fill{background:#ffc400;border-radius:10px;padding:5px 12px;font-weight:560;font-size:15px}
+.ox-memory{padding:8px 8px 14px}.ox-memory img{width:100%;aspect-ratio:16/10;border-radius:14px}.ox-memory p{padding:0 8px}
+.ox-note{background:#fff0bd}.ox-note .ox-small{color:#7a5600}.ox-note p{font-size:18px;font-weight:520;letter-spacing:-.025em;line-height:1.3}
+.ox-pal{display:flex;align-items:center;gap:13px;padding:13px 16px}.ox-pal>i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:620;background:linear-gradient(160deg,#d9efff,#a5dcff);color:#0f4f8d}.ox-pal p{font-weight:500}.ox-under{padding-left:4px}
+.ox-stack{display:flex;align-items:center;font-size:15px;font-weight:500;min-height:44px}.ox-stack img{width:60px;height:46px;border-radius:10px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(10,42,77,.16)}.ox-stack img+img{margin-left:-26px}.ox-stack img:last-of-type{margin-right:12px}
+.k-callout .ox-say,.k-consequence .ox-say{border-left:3px solid #ffc400;padding-left:13px}
+@keyframes ox-in{from{opacity:0;transform:translateY(14px);filter:blur(7px)}}
+@keyframes ox-word{0%{opacity:0;filter:blur(5px);color:#8fd0ff}60%{color:#2f86e5;filter:none}}
+@keyframes ox-pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}}
+.new{animation:ox-in .36s cubic-bezier(.2,.8,.3,1)}.new .ox-say span{animation:ox-word .42s both}.new .ox-verdict,.new .ox-fill{animation:ox-pop .46s .34s both cubic-bezier(.2,.8,.3,1)}.new .ox-count>i{animation:ox-bar .7s .1s both cubic-bezier(.2,.8,.3,1)}
+@keyframes ox-bar{from{--n:0%}}@property --n{syntax:"<percentage>";inherits:true;initial-value:0%}
+
+.ox-foot{flex:none;padding:4px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:9px}
+.ox-chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}
+.ox .ox-chips button{flex:none;background:#fff;border-radius:19px;min-height:38px;padding:0 15px;font-size:14.5px;box-shadow:0 2px 6px rgba(10,42,77,.09)}.ox .ox-chips button:hover{background:#e6f4ff}
+.ox-box{background:#fff;border-radius:20px;box-shadow:0 12px 44px rgba(10,42,77,.10),0 0 0 1px rgba(10,42,77,.04);padding:6px 10px 9px 16px;margin:0}
+.ox-box:focus-within{box-shadow:0 12px 44px rgba(10,42,77,.10),0 0 0 2px #8fd0ff}
+.ox-box input{width:100%;border:0;background:none;outline:0;font:inherit;letter-spacing:inherit;color:inherit;min-height:42px;padding:0}.ox-box input::placeholder{color:#5f7690;opacity:1}
+.ox-box>div{display:flex;align-items:center;gap:10px}.ox .ox-cam{color:#5f7690;width:44px;height:44px;display:grid;place-items:center;margin-left:-12px;margin-block:-3px}
+.ox-who{margin-left:auto;font-size:14.5px;font-weight:540;text-align:right}
+.ox .ox-go{width:44px;height:38px;border-radius:12px;background:#ffc400;display:grid;place-items:center}.ox .ox-go:hover{background:#ffd34a}.ox-busy .ox-go{opacity:.45}
+.ox-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.72);border-radius:17px;padding:4px;box-shadow:inset 0 0 0 1px #fff,0 6px 24px rgba(10,42,77,.07)}
+.ox .ox-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:13px;font-size:14.5px;font-weight:500;color:var(--soft)}.ox .ox-tabs button[aria-current]{background:#0a2a4d;color:#fff}
+
+[data-tab=days]>*+*{margin-top:14px}[data-tab=days]>h2{padding-top:6px}
+.ox-dots{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}.ox-dots i{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #d5e2ee}.ox-dots .missed{box-shadow:inset 0 0 0 1.5px #a9bfd4;background:#fff}.ox-dots .did{background:radial-gradient(circle at 34% 30%,#ffe38a,#ffc400 62%);box-shadow:none}.ox-dots .trust{background:linear-gradient(90deg,#ffc400 50%,#fff 50%);box-shadow:inset 0 0 0 1.5px #ffc400}
+.ox-atom{display:flex;align-items:center;gap:14px;--atom-gap:#f5f9fe}.ox-atom svg{width:84px;flex:none}.ox-atom b{display:block;font-weight:560;font-size:18px;letter-spacing:-.025em}
+.ox-filters{display:flex;gap:6px;flex-wrap:wrap}.ox .ox-filters button{background:#fff;border-radius:11px;min-height:38px;padding:0 13px;font-size:14.5px;box-shadow:0 1px 3px rgba(10,42,77,.1)}.ox .ox-filters button[aria-pressed=true]{background:#0a2a4d;color:#fff}
+.ox-list{display:grid;gap:10px;perspective:900px}
+.ox-day{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:11px 12px;box-shadow:0 10px 30px rgba(10,42,77,.08),0 1px 2px rgba(10,42,77,.05)}
+.ox-day>i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:15px;background:#eef2f6;color:#5f7690}.ox-day .c0{background:#e2ddfb;color:#5a45b0}.ox-day .c1{background:#ffdccf;color:#b04a22}.ox-day .c2{background:#ffe9a3;color:#7a5600}.ox-day .c3{background:#d3ebff;color:#1b5e9e}.ox-day .c4{background:#d8efdc;color:#2c6b3b}
+.ox-day>div{flex:1}.ox-day b{font-weight:540;display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;line-height:1.25}.ox-day em{font-style:normal;font-size:12px;font-weight:520;background:#fff0bd;color:#7a5600;border-radius:6px;padding:1px 7px}.ox-day small{display:block;line-height:1.3;margin-top:2px}.ox-day>img{width:56px;height:43px;flex:none;border-radius:9px;box-shadow:0 2px 6px rgba(10,42,77,.13)}.ox-day .ox-pill{padding:4px 9px;font-size:13px;gap:4px}
+.ox [data-tab=wins] figure{margin:0}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.ox-day{animation:ox-tilt linear both;animation-timeline:view()}}}
+@keyframes ox-tilt{0%{transform:rotateX(-16deg) scale(.9);opacity:.35}16%,86%{transform:none;opacity:1}100%{transform:rotateX(16deg) scale(.92);opacity:.4}}
+
+.ox-orbit{container-type:inline-size;position:relative;height:0;padding-bottom:82%;margin-inline:-6px}.ox-orbit>div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;z-index:1;background:radial-gradient(circle at 50% 50%,rgba(143,208,255,.35),rgba(143,208,255,0) 58%)}.ox-orbit b{font-size:58px;font-weight:600;letter-spacing:-.06em;line-height:1}.ox-orbit span{font-size:15px;line-height:1.25;max-width:9ch}
+.ox-orbit img{position:absolute;left:50%;top:50%;width:21cqw;height:21cqw;border-radius:10px;box-shadow:0 12px 34px rgba(10,42,77,.2);will-change:transform}
+.ox-lead{font-size:21px;font-weight:540;letter-spacing:-.032em;line-height:1.2;text-align:center;text-wrap:balance;padding:4px 12px 20px}
+.ox-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}.ox-grid img{width:100%;aspect-ratio:4/3;border-radius:14px;box-shadow:0 6px 20px rgba(10,42,77,.11)}.ox-grid figcaption{font-size:13.5px;line-height:1.35;color:var(--soft);padding-top:7px}.ox-grid b{display:block;font-weight:540;color:#0a2a4d;font-size:14.5px}
+.ox-none{color:var(--soft);text-align:center;padding:40px 20px}
+/* When it's serious: no colour, no motion, no tasks. */
+.ox-serious{background:#f7fafd}.ox-serious .ox-week,.ox-serious .ox-tabs{visibility:hidden}.ox-serious .ox-say span{animation:none}
+@media(prefers-reduced-motion:reduce){.ox *{animation:none!important;transition:none!important}}

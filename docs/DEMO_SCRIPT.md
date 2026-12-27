@@ -1,10 +1,28 @@
 # Demo video
 
-The main demo video is the finished film (1:35, music and sound effects). It's made in code: `film/`.
+The demo video is the finished film (2:39, music and sound effects, plus Vivan's voice if he records it). It's made in code: `film/`.
 
-If you want to add 10 seconds of the real bot on your phone, put it at the very end, after the logo. Film the bot texting you and your real photo passing. Keep the total under 3 minutes.
+If you want to add 10 seconds of the real bot on your phone, put it at the very end, after the logo. Keep the total under 3 minutes.
 
-What the film shows is made up on purpose: Sam and Riley aren't real, and the photos are stock photos.
+What the film shows is made up on purpose: Sam and Riley aren't real, and the photos are stock photos. The app screens are the real app, drawn by the real bot code.
+
+## Voice lines
+
+| Time | Line |
+|---|---|
+| 0:03 | I'm Vivan. This is Oxygen. |
+| 0:06 | On a bad day, you tell yourself stuff. Like, I can never stay consistent. |
+| 0:11 | Oxygen doesn't just cheer you up. It checks if that's even true. |
+| 0:17 | And it's got the photos to prove it. |
+| 0:57 | If you skip, your friend finds out. Never why. Just that you could use a text. |
+| 1:14 | It lives in Telegram, so it texts you first. One tiny task. One photo. |
+| 1:29 | Tap once, and the whole app opens. Every day it counted. Every win. |
+| 1:43 | And if today's really bad, the task shrinks. Both feet on the floor. That still counts. |
+| 1:53 | Your week is an atom. You fill six spots. A friend fills the last two. |
+| 2:02 | And if the bad thought is true? It tells you that too. |
+| 2:11 | If it sounds serious, everything stops, and it points you to real help. |
+| 2:21 | The AI reads. Plain code counts. So it can't make up a number. |
+| 2:33 | Your worst thought, fact-checked. |
 
 ---
 

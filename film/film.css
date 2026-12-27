@@ -14,3 +14,18 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#fafbfc}
 .cardsh{box-shadow:0 1px 2px rgba(10,42,77,.06),0 14px 40px rgba(10,42,77,.10),0 3px 10px rgba(10,42,77,.06)}
 .mut{color:#5f7690}
 .sheen{position:absolute;top:-20%;bottom:-20%;width:46%;background:linear-gradient(100deg,rgba(143,208,255,0),rgba(123,190,255,.62) 48%,rgba(143,208,255,0));transform:skewX(-16deg)}
+/* the phone and the real app inside it */
+.dev{position:absolute;left:0;top:0;width:390px;height:844px;border-radius:44px;background:#f3f8fd;box-shadow:0 0 0 7px #0a2a4d,0 0 0 8.500px rgba(255,255,255,.55),0 40px 90px rgba(10,42,77,.30),0 8px 22px rgba(10,42,77,.16);transform-origin:0 0}
+.dev>.in{position:absolute;inset:0;border-radius:44px;overflow:hidden}
+.dev .ox{position:absolute;inset:0;height:844px}.dev .ox *{animation:none!important}.dev .ox .ox-scroll{overflow:visible;height:auto}.dev .ox-body{overflow:hidden}.dev .ox-top{padding-top:22px}.dev .ox-foot{padding-bottom:20px}
+.tg{position:absolute;inset:0;background:linear-gradient(200deg,#e3f1fd,#cfe5f9 60%,#e9f2f6);font-size:15.500px;letter-spacing:-.012em;line-height:1.36}
+.tg .hd{position:absolute;left:0;right:0;top:0;height:74px;padding:18px 16px 0;background:#fdfeff;display:flex;align-items:center;gap:11px;border-bottom:1px solid #e1eaf3;z-index:3}
+.tg .cb{position:absolute;left:0;right:0;bottom:0;height:78px;padding:9px 12px 0;background:#fdfeff;display:flex;gap:10px;border-top:1px solid #e1eaf3;z-index:3}
+.tg .ob{height:42px;border-radius:21px;background:#1b6fc0;color:#fff;font-weight:560;padding:0 17px;display:flex;align-items:center;gap:8px;white-space:pre;flex:none}
+.tg .m{position:absolute;left:12px;top:0;max-width:316px;background:#fff;border-radius:18px 18px 18px 6px;padding:9px 13px;box-shadow:0 1px 2px rgba(10,42,77,.12);white-space:pre-line;transform-origin:0 100%}
+.tg .m.me{left:auto;right:12px;background:#d8f0ff;border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
+.tg .m.pc{padding:4px;width:316px}.tg .m.pc img{width:308px;display:block;border-radius:15px 15px 6px 6px}.tg .m.pc p{padding:7px 9px 6px}
+.tg .m.ph{padding:4px;width:214px}.tg .m.ph img{width:206px;height:155px;object-fit:cover;object-position:50% 80%;display:block;border-radius:14px}
+.tg .d{position:absolute;left:0;right:0;text-align:center;font-size:12.500px;color:#41617f;font-weight:520}
+.say{position:absolute;left:150px;top:0;width:800px;font-size:84px;font-weight:560;letter-spacing:-.045em;line-height:1.04}
+.say small{display:block;font-size:35px;font-weight:440;letter-spacing:-.02em;color:#466079;margin-top:24px;line-height:1.3}
