@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oxygen demo</title>
+<meta name="claude:search" content="A working demo of Oxygen, an AI habit coach for teens that runs in a chat. Folded sky blue light sits behind a thought box, two chats and a table of days. Type a harsh thought and it is checked against a month of days and photos. An accountability bot with photo proof, a friend alert and on-device AI.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Oxygen fact-checks your worst thoughts with your own photos.">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./phone.css">
+</head>
+<body>
+<div class="hero">
+<canvas id="silk" aria-hidden="true"></canvas>
+<header class="top">
+  <span class="brand"><span id="mark"></span>Oxygen</span>
+  <button id="ai" type="button" aria-pressed="false">Turn on real AI</button>
+</header>
+<section class="intro" aria-label="Try it">
+  <h1>Your worst thought, fact-checked.</h1>
+  <p class="pitch">A habit coach for teens. One tiny task a day, with photo proof. Say "I can never stay consistent" and it checks your real record.</p>
+  <div class="ask">
+    <form id="askForm"><input id="askText" aria-label="Type a bad thought as Sam" placeholder="Type a bad thought…" autocomplete="off" maxlength="300"><button type="submit" class="go" aria-label="Fact-check it">↑</button></form>
+    <div class="try" id="try"></div>
+  </div>
+</section>
+</div>
+<main>
+<section class="stage" aria-label="Live demo">
+  <div class="sheet" id="sheet">
+  <div class="bar">
+    <button id="play" type="button" class="main">Play the worst day</button>
+    <button id="skip" type="button">Skip ahead</button>
+    <button id="reset" type="button">Start over</button>
+    <button id="month" type="button" aria-pressed="false">Give Sam a bad month</button>
+    <div class="clock"><strong id="time">6:49 AM</strong><span id="day">Thursday</span></div>
+  </div>
+  <div class="cols">
+  <div class="mid">
+    <div class="record" id="record" aria-live="polite"></div>
+    <p class="note" id="note" role="status"></p>
+  </div>
+  <article class="sam" id="sam" aria-label="Sam's phone, the Oxygen app"></article>
+  <article class="phone riley" aria-label="Riley's phone">
+    <h2>Riley's phone</h2>
+    <div class="log" id="riley" role="log" tabindex="0" aria-label="Riley's messages"></div>
+    <div class="chips" id="rileyChips"></div>
+    <form id="rileyForm"><input id="rileyText" aria-label="Type as Riley" placeholder="Reply as Riley" autocomplete="off" maxlength="300"><button type="submit">Send</button></form>
+  </article>
+  </div>
+  </div>
+</section>
+
+<section class="days-table">
+  <div class="dhead"><div><h2>Every day it counted</h2><p>This is the whole record behind the answer. <span class="tag">Sam is made up, photos are stock</span></p></div>
+  <div class="filters" id="filters"><button type="button" data-f="all" aria-pressed="true">All days</button><button type="button" data-f="won" aria-pressed="false">Done</button><button type="button" data-f="missed" aria-pressed="false">Missed</button></div></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Sam's record"><table><thead><tr><th>Day</th><th>Task</th><th>Result</th><th>Photo</th><th>Photo check</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section class="how">
+  <h2>Most photo-proof apps use your photos to catch you. Oxygen uses them to back you up.</h2>
+  <ol>
+    <li><strong>The AI reads the thought.</strong> "I can never stay consistent" is a claim. "I'm tired" isn't. A small model on your own device tells them apart.</li>
+    <li><strong>Plain code counts the days.</strong> The AI never writes a number and never picks the verdict. Send "why" to see every day it counted.</li>
+    <li><strong>Only checked photos are proof.</strong> If the AI couldn't tell what a photo was, the day still counts, but it's never shown as evidence.</li>
+  </ol>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Sam says</th><th>Sam's record</th><th>Oxygen says</th></tr></thead>
+    <tbody>
+      <tr><td>I can never stay consistent</td><td>13 of 15 days</td><td>Not true.</td></tr>
+      <tr><td>I can never stay consistent</td><td>5 of 15 days</td><td>"Never" is wrong. But that's less than half. Both are true.</td></tr>
+      <tr><td>I can never stay consistent</td><td>1 of 15 days</td><td>Right now, that's mostly true. It's a number, not a personality.</td></tr>
+      <tr><td>I'm so lazy</td><td>13 of 15 days</td><td>I can't check a word like that. I can only count days.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="wins">
+  <div><h2>My wins</h2><p>Every photo lands here. On a bad day, these are the evidence.</p></div>
+  <div id="gallery"></div>
+</section>
+
+<section class="atomtalk">
+  <div><div id="atom"></div><p class="count" id="count"></p></div>
+  <div>
+    <h2>Why it's an atom</h2>
+    <p>Oxygen has 6 outer electrons. It needs 8 to be stable, so it bonds with another atom.</p>
+    <p>Your week works the same way. You fill 6 spots, one for each day you show up. There are 7 days, so one day off is built in. The last 2 spots only fill when a friend sends you a line.</p>
+    <p><strong>You can't finish it alone. That's the point.</strong></p>
+  </div>
+</section>
+
+<section class="never">
+  <h2>What it will never do</h2>
+  <ul>
+    <li><strong>Flatter you.</strong> If you say "this week was a waste" and it was, it says so. That's why you can believe it when it says you're wrong.</li>
+    <li><strong>Push you when it's serious.</strong> If a message sounds dangerous, tasks and alerts stop. It gives you 988 and asks you to tell an adult.</li>
+    <li><strong>Tell your friend why.</strong> They hear "skipped" or "came back". No photos, no reasons, no task.</li>
+    <li><strong>Punish your body.</strong> A consequence can't touch food, sleep, heat, medicine, money or people.</li>
+    <li><strong>Call you a liar on a guess.</strong> If it can't tell from two photos, it takes your word.</li>
+    <li><strong>Send your photos to an AI company.</strong> The AI runs on your own device. There's no key, no account and no cost.</li>
+  </ul>
+</section>
+</main>
+<footer><p>Built for ForgeHacks December 2026. Built by Claude (an AI agent), directed by Vivan.</p><p>Oxygen is an AI, not a counselor. In the US, call or text 988 any time.</p></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
