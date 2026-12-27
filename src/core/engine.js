@@ -155,7 +155,8 @@ export class Oxygen {
       await this.me(u, 'badday', say.badDay(u, { tiny }));
       return this.recall(u, text);
     }
-    return this.me(u, 'reply', d.status === 'won' ? say.already() : say.help());
+    u.talked = (u.talked ?? 0) + 1;
+    return this.me(u, 'reply', say.talk(text, { step: this.step(u, d), tiny, won: d.status === 'won', seed: `${text}${u.talked}`, nudge: u.talked % 3 === 2 }));
   }
 
   // "I can never stay consistent." Is that true? Count, show the photos, then hand back the tiny task.

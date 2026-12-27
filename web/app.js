@@ -16,7 +16,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 let now, u, ox, run = 0, busy = false, realAI = null, playing = false;
 const shots = {}; // ready-made photos, read into pixels once
-let samLog = [], phone = null; // what Sam's phone shows
+let samLog = [], phone = null, chat = null, typing = false; // what Sam's phone shows
 
 async function toPhoto(src, extra = {}) {
   const img = new Image(); img.src = src; await img.decode();
@@ -70,7 +70,7 @@ function drawRecord() {
 function draw() {
   const t = local(now, TZ), w = week(u, t.date);
   $('time').textContent = clock(t.min); $('day').textContent = new Date(t.date + 'T12:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  $('atom').innerHTML = atomSvg(w); drawRecord(); drawRows(); phone.refresh();
+  $('atom').innerHTML = atomSvg(w); drawRecord(); drawRows(); seen();
   $('count').textContent = `This week Sam filled ${w.mine} of 6. Riley filled ${w.friend} of 2.`;
   $('gallery').replaceChildren(...u.wins.slice(-8).reverse().map((x) => {
     const f = el('figure'), i = el('img'), c = el('figcaption'); i.src = x.photo; i.alt = x.sees || x.step;
@@ -99,7 +99,7 @@ function drawRows() {
 const GOOD = 'wwrwxwhwwtxwwr' + 'whw', BAD = 'xxrxxwxxxxxxxr' + 'xxx';
 const HARD = ['fight with my brother, don\'t want to', 'failed my chem test, today sucks'];
 function reset() {
-  run++; playing = false; shown = null; open.clear(); $('play').textContent = 'Play the worst day';
+  document.body.classList.remove('talking'); run++; playing = false; shown = null; open.clear(); $('play').textContent = 'Play the worst day';
   now = Date.parse('2026-12-17T11:49:00Z'); // a Thursday, 6:49 AM
   u = newUser({ name: 'Sam', friend: 'Riley', tz: TZ });
   const today = local(now, TZ).date, past = badMonth ? BAD : GOOD; let h = 0;
@@ -114,28 +114,34 @@ function reset() {
   u.cheers.push(addDays(today, -2)); u.lines.push({ date: addDays(today, -2), text: 'lets gooo' });
   ox = new Oxygen({ ai: demoAI, now: () => now, keepPhoto: async (p) => p.ref, send: async (m) => {
     if (playing && ['witness', 'badday'].includes(m.kind)) await new Promise((r) => setTimeout(r, 1700));
-    if (m.check) { shown = m.check; draw(); if (innerWidth < 681) $('record').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }
+    if (!playing && m.to === 'me' && !skipping) { // it types first, like anyone would
+      typing = true; await seen(); await new Promise((r) => setTimeout(r, calm ? 200 : m.kind === 'witness' ? 3600 : Math.min(1500, 650 + m.text.length * 4))); typing = false;
+    }
+    if (m.check) { shown = m.check; draw(); if (playing && innerWidth < 681) $('record').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); }
     if (m.to !== 'me') return bubble('riley', m.kind, m.text);
-    remember(samLog, entry(u, m, now)); await phone.refresh();
+    remember(samLog, entry(u, m, now)); await seen();
   } });
-  samLog = []; phone.reset();
+  samLog = []; typing = false; phone.reset(); chat.reset(); $('talk').hidden = true;
   $('riley').replaceChildren(el('p', 'empty', 'Riley said yes to being backup. It\'s quiet until Sam skips.')); $('riley').dataset.t = '';
   note('Sam and Riley are made up, and these are stock photos. The app logic is real.'); draw();
 }
 
+// The box at the top and Sam's phone show the same chat.
+const seen = async () => { await phone.refresh(); if (!$('talk').hidden) await chat.refresh(); };
+let skipping = false;
 // Move the clock minute by minute until something happens.
 async function ahead() {
   const count = () => (samLog.at(-1)?.id ?? 0) + $('riley').children.length, from = count(), start = now;
-  do { now += MIN; await ox.tick(u); } while (count() === from && now - start < 26 * 60 * MIN);
+  skipping = true; try { do { now += MIN; await ox.tick(u); } while (count() === from && now - start < 26 * 60 * MIN); } finally { skipping = false; }
   draw();
 }
 async function act(job) { // one thing at a time
   if (busy) return; busy = true;
   try { await job(); } catch (e) { note('That didn\'t work. Try again.'); console.error(e); } finally { busy = false; draw(); }
 }
-const samSays = async (t) => { remember(samLog, { who: 'me', kind: 'text', text: t, at: now }); await phone.refresh(); await ox.text(u, t); };
+const samSays = async (t) => { remember(samLog, { who: 'me', kind: 'text', text: t, at: now }); await seen(); await ox.text(u, t); };
 const rileySays = async (t) => { bubble('riley', 'mine', t); await ox.friendText(u, t); };
-const samSends = async (p) => { remember(samLog, { who: 'me', kind: 'photo', at: now, local: p.ref }); await phone.refresh(); await ox.photo(u, p); };
+const samSends = async (p) => { remember(samLog, { who: 'me', kind: 'photo', at: now, local: p.ref }); await seen(); await ox.photo(u, p); };
 const pic = (k) => ({ ...shots[k], image: { ...shots[k].image, sample: k } });
 
 const STORY = [
@@ -175,19 +181,25 @@ async function samOwn(f) {
     await samSends(p);
   });
 }
-phone = mountPhone($('sam'), { state: () => view(u, now, samLog, (w) => w.photo), src: (p) => p, say: (t) => { stopStory(); return act(() => samSays(t)); }, photo: (f) => { stopStory(); return samOwn(f); }, chips: () => SAM });
+const same = { state: () => ({ ...view(u, now, samLog, (w) => w.photo), typing }), src: (p) => p, say: (t) => { stopStory(); return act(() => samSays(t)); }, photo: (f) => { stopStory(); return samOwn(f); } };
+phone = mountPhone($('sam'), { ...same, chips: () => SAM });
+chat = mountPhone($('talk'), { ...same, chips: () => [] });
 chips('rileyChips', ["get up, let's go", 'proud of you', 'you\'re pathetic', 'STOP'].map((t) => [t, () => rileySays(t)]));
 for (const [f, i, go] of [['rileyForm', 'rileyText', rileySays]]) {
   $(f).onsubmit = (e) => { e.preventDefault(); const t = $(i).value.trim(); if (!t || busy) return; $(i).value = ''; stopStory(); act(() => go(t)); };
 }
-// The big box at the top is Sam's keyboard too. Then the page moves down to where the answer lands.
+// The big box at the top is Sam's keyboard too, and the answer lands right above it.
 const toAnswer = () => $('sheet').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-$('askForm').onsubmit = (e) => { e.preventDefault(); const t = $('askText').value.trim(); if (!t || busy) return; $('askText').value = ''; stopStory(); toAnswer(); act(() => samSays(t)); };
-$('try').replaceChildren(...['i can never stay consistent', 'this week was a waste', 'i\'m so lazy', 'i can\'t today'].map((t) => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { if (busy) return; stopStory(); toAnswer(); act(() => samSays(t)); }; return b; }));
+function talk(t) { if (busy) return; stopStory(); if ($('talk').hidden) { $('talk').hidden = false; chat.reset(); } document.body.classList.add('talking'); act(() => samSays(t)); }
+$('askForm').onsubmit = (e) => { e.preventDefault(); const t = $('askText').value.trim(); if (!t || busy) return; $('askText').value = ''; talk(t); };
+$('try').replaceChildren(...['i can never stay consistent', 'today sucks', 'i\'m so tired', 'this week was a waste'].map((t) => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => talk(t); return b; }));
 for (const b of $('filters').children) b.onclick = () => { filter = b.dataset.f; for (const o of $('filters').children) o.setAttribute('aria-pressed', String(o === b)); drawRows(); };
 $('play').onclick = () => { toAnswer(); play(); };
 $('skip').onclick = () => { stopStory(); act(ahead); };
 $('reset').onclick = () => { if (!busy) reset(); };
+$('photo').onclick = () => $('ownPhoto').click();
+$('ownPhoto').onchange = () => { const f = $('ownPhoto').files[0]; $('ownPhoto').value = ''; if (f && !busy) { stopStory(); if ($('talk').hidden) { $('talk').hidden = false; chat.reset(); } samOwn(f); } };
+$('more').onclick = toAnswer;
 $('month').onclick = () => { if (busy) return; badMonth = !badMonth; $('month').setAttribute('aria-pressed', String(badMonth)); $('month').textContent = badMonth ? 'Give Sam a good month' : 'Give Sam a bad month'; reset(); note('New record. Now tell Oxygen "i can never stay consistent".'); };
 
 // ---- real AI: two small open models that run right here. As a Claude artifact, downloads are blocked, so it asks Claude instead. ----

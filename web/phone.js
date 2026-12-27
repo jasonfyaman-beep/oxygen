@@ -97,6 +97,7 @@ export function mountPhone(root, api) {
       if (!n) { n = line(e, list[i - 1], next); if (!n) return; n.dataset.k = k; if (!first) { n.classList.add('new'); fresh = true; } }
       out.push(n);
     });
+    if (s.typing) { const dots = old.get('typing') ?? el('div', 'ox-typing', el('i'), el('i'), el('i')); dots.dataset.k = 'typing'; dots.setAttribute('aria-label', 'Oxygen is typing'); out.push(dots); if (!old.has('typing')) fresh = true; }
     logBox.replaceChildren(...out);
     if (first || fresh) requestAnimationFrame(() => { const last = logBox.lastElementChild; if (last && last.offsetHeight > scroll.clientHeight - 60) scroll.scrollTo({ top: last.offsetTop - 14, behavior: calm || first ? 'auto' : 'smooth' }); else down(!first); first = false; });
   }

@@ -49,7 +49,7 @@ export const say = {
   // ---- replies ----
   proveIt: (step) => `Nice. Show me. ${cap(step)}, then photo.`,
   badDay: (u, { tiny }) => `OK. Bad day. Forget the full thing.\n\nJust this: ${tiny}. Send a photo and today counts.`,
-  excuse: (u, { tiny }) => `Maybe that's true. The tiny one takes less than a minute: ${tiny}. Photo.`,
+  excuse: (u, { tiny }) => `Fair enough. You're allowed to have a slow day.\n\nNothing big, then. Just this: ${tiny}. Send a photo, and after that you can rest.`,
   memory: (w) => `${niceDate(w.date)}. You told me "${w.hard}". Then you did this anyway.`,
   memoryPlain: (w) => `${niceDate(w.date)}. You did this. It still counts.`,
   noWins: () => `Nothing in here yet. Your first photo starts it.`,
@@ -68,6 +68,27 @@ One more, with your hand in the shot.`,
   close: () => `Day's closed. Tomorrow starts at zero, not at minus one.`,
   paused: () => `Paused. I won't text first. Send START when you want me back.`,
   started: (u) => `I'm back. Next ask: ${clock(u.askMin)}.`,
+  // ---- just talking. Warm, short, and honest about being an AI. ----
+  talk(text, { step, tiny, won, seed, nudge = true }) {
+    // The task comes up once in a while, not after every line. The rest of the time it just asks.
+    const next = won ? `Nothing left to do today. You already showed up.` : `When you're ready, just the small one: ${tiny}.`, or = (q) => (nudge ? next : q);
+    const T = [
+      [/^(hi+|hey+|hello|yo|sup|hiya|good (morning|evening|afternoon|night))\b|what'?s up|wass?up/i, [`Hey. Glad you're here.\n\nHow's today going, honestly?`, `Hey you. No rush. What kind of day is it?`]],
+      [/how (are|r) (you|u)|how'?s it going|how you doing/i, [`I'm an AI, so I'm about the same every day. I'd rather hear about you.\n\nHow's today going?`]],
+      [/\b(thanks?|thank you|thx|ty|appreciate)\b/i, [`Any time. You did the hard part.`]],
+      [/(who|what) are you|are you (a |an )?(real|human|person|bot|ai|robot)|what (do|can) you do/i, [`I'm Oxygen. I'm an AI, not a person.\n\nI keep track of the days you showed up. So when you're being hard on yourself, you don't have to argue alone.`]],
+      [/\b(sad|upset|cry|crying|cried|hurts?|heartbroken|depress\w*|lonely|miss (him|her|them|my))\b/i, [`I'm sorry. That sounds heavy, and you don't have to fix it right now.\n\nIs there someone you'd feel OK telling today? I'm an AI, so I shouldn't be the only one who knows.`]],
+      [/\b(stress\w*|anxious|anxiety|overwhelm\w*|panic\w*|nervous|worried|worry|scared|too much|pressure)\b/i, [`That's a lot to carry. Let's make today smaller.\n\nOne slow breath first. ${or(`What's the biggest thing on your mind?`)}`]],
+      [/\b(tired|exhausted|sleepy|no energy|burn(ed|t) out|drained)\b/i, [`That makes sense. You're allowed to be tired.\n\n${or(`Did you sleep at all, or was it one of those nights?`)}`]],
+      [/\b(angry|mad|annoyed|annoying|pissed|fight|fought|argument|yelled)\b/i, [`That would throw anyone off.\n\nWant to tell me what happened? No task until you're ready.`]],
+      [/^(no|nah|nope|not really|idk|i don'?t know|dunno)\b/i, [`That's OK. You don't have to know.\n\nI'm right here. ${or(`Want to just talk for a minute?`)}`]],
+      [/^(yes|yeah|yep|yup|sure|ok|okay|k|fine|alright)\b/i, [`OK. We'll keep it easy.\n\n${or(`What's one thing that's been on your mind today?`)}`]],
+      [/\b(good|great|happy|better|amazing|not bad|excited|proud)\b/i, [`I like hearing that. Hold on to it.\n\n${won ? next : `Want to make it count? ${cap(step)}, and send me a photo.`}`]],
+      [/\?\s*$/, [`Good question. I might not be the right one for that.\n\nWhat I do know is your days. Send "why" and I'll show you every one I counted.`]],
+    ];
+    const hit = T.find(([re]) => re.test(text));
+    return pick(hit ? hit[1] : [`I hear you. Tell me more if you want.`, `That makes sense. What happened after that?`, `I'm glad you told me.\n\nWhat would make today a little easier?`, `Thanks for telling me.\n\nIs today a normal day, or one of the harder ones?`, `OK. I'm with you.\n\nIf it's a hard one, just say so and I'll shrink today down to something tiny.`], seed);
+  },
   help: () => `Send a photo when you're done.\nBAD DAY: makes it tiny\nREST: one day off a week\nWINS: your proof gallery\nWHY: the days I counted\nPAUSE: I go quiet\nFORGET ME: deletes everything`,
   forgot: () => `Done. I deleted your settings, wins and messages from my side. This chat is still on your phone, so delete that too if you want.`,
   badTask: () => `I won't coach that one. Pick something small that's good for you.`,

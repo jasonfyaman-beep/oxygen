@@ -30,7 +30,7 @@ The 11 stock photos used as Sam's record were run through the same model: all 11
 
 | Test | Result |
 |---|---|
-| Automatic tests | 59 of 59 pass |
+| Automatic tests | 62 of 62 pass |
 | Fake teens: 1,000 of them, 30 days each | 136,774 messages, 4,406 fact checks, 0 broken promises |
 | Every fact check in that run was recounted a second way | all matched |
 | Broke the code on purpose in 8 ways | tests caught all 8 |

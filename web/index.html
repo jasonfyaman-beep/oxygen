@@ -5,7 +5,7 @@
 <title>Oxygen demo</title>
 <meta name="claude:search" content="A working demo of Oxygen, an AI habit coach for teens that runs in a chat. Folded sky blue light sits behind a thought box, two chats and a table of days. Type a harsh thought and it is checked against a month of days and photos. An accountability bot with photo proof, a friend alert and on-device AI.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Oxygen fact-checks your worst thoughts with your own photos.">
+<meta name="description" content="Your worst thought, fact-checked. A habit coach for teens that backs you up with your own photos.">
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./phone.css">
@@ -18,12 +18,15 @@
   <button id="ai" type="button" aria-pressed="false">Turn on real AI</button>
 </header>
 <section class="intro" aria-label="Try it">
-  <h1>Your worst thought, fact-checked.</h1>
-  <p class="pitch">A habit coach for teens. One tiny task a day, with photo proof. Say "I can never stay consistent" and it checks your real record.</p>
+  <h1>Hey. How's today going?</h1>
+  <p class="pitch">Tell me the truth, even if it's a rough one. If you're being hard on yourself, I'll fact-check it against your real days and show you the photos.</p>
   <div class="ask">
-    <form id="askForm"><input id="askText" aria-label="Type a bad thought as Sam" placeholder="Type a bad thought…" autocomplete="off" maxlength="300"><button type="submit" class="go" aria-label="Fact-check it">↑</button></form>
+    <div id="talk" hidden aria-label="Your chat with Oxygen"></div>
+    <form id="askForm"><input id="askText" aria-label="Talk to Oxygen as Sam" placeholder="Say anything…" autocomplete="off" maxlength="300"><button type="button" id="photo" class="cam" aria-label="Send a photo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg></button><button type="submit" class="go" aria-label="Send">↑</button></form>
+    <input type="file" id="ownPhoto" accept="image/*" hidden>
     <div class="try" id="try"></div>
   </div>
+  <p class="you">You're texting as Sam, who's made up. <button type="button" id="more">See Sam's whole month</button></p>
 </section>
 </div>
 <main>
