@@ -2,6 +2,8 @@
 
 **Your worst thought, fact-checked.** Oxygen is a habit coach for teens. It asks for one tiny task a day, with photo proof. When you say "I can never stay consistent", it checks that against your real record and shows you the photos.
 
+**[Try the demo](https://jasonfyaman-beep.github.io/oxygen/)** · **[Watch the video](https://youtu.be/vtsxJueN5Yo)** (2:39)
+
 ![The fact check: 13 of 15 days, not true](docs/screenshot.jpg)
 
 ## The idea
