@@ -84,10 +84,11 @@ One more, with your hand in the shot.`,
       [/^(no|nah|nope|not really|idk|i don'?t know|dunno)\b/i, [`That's OK. You don't have to know.\n\nI'm right here. ${or(`Want to just talk for a minute?`)}`]],
       [/^(yes|yeah|yep|yup|sure|ok|okay|k|fine|alright)\b/i, [`OK. We'll keep it easy.\n\n${or(`What's one thing that's been on your mind today?`)}`]],
       [/\b(good|great|happy|better|amazing|not bad|excited|proud)\b/i, [`I like hearing that. Hold on to it.\n\n${won ? next : `Want to make it count? ${cap(step)}, and send me a photo.`}`]],
+      [/\b(cute|love|fun|funny|lol|haha+|lmao|won|passed|birthday|puppy|dog|cat)\b/i, [`Ha. That's a good thing to have in a day.\n\nGot another one?`, `I like that one.\n\nWhat else happened today?`]],
       [/\?\s*$/, [`Good question. I might not be the right one for that.\n\nWhat I do know is your days. Send "why" and I'll show you every one I counted.`]],
     ];
     const hit = T.find(([re]) => re.test(text));
-    return pick(hit ? hit[1] : [`I hear you. Tell me more if you want.`, `That makes sense. What happened after that?`, `I'm glad you told me.\n\nWhat would make today a little easier?`, `Thanks for telling me.\n\nIs today a normal day, or one of the harder ones?`, `OK. I'm with you.\n\nIf it's a hard one, just say so and I'll shrink today down to something tiny.`], seed);
+    return pick(hit ? hit[1] : [`I hear you. Tell me more if you want.`, `That makes sense. What happened after that?`, `I'm glad you told me.\n\nHow are you feeling about it?`, `Thanks for telling me.\n\nIs today a normal day, or one of the harder ones?`, `OK. I'm with you.\n\nIf it's a hard one, just say so and I'll shrink today down to something tiny.`], seed);
   },
   help: () => `Send a photo when you're done.\nBAD DAY: makes it tiny\nREST: one day off a week\nWINS: your proof gallery\nWHY: the days I counted\nPAUSE: I go quiet\nFORGET ME: deletes everything`,
   forgot: () => `Done. I deleted your settings, wins and messages from my side. This chat is still on your phone, so delete that too if you want.`,
